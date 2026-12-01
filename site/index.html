@@ -816,7 +816,7 @@ let S;
 try { S = JSON.parse(localStorage.getItem(STORE_KEY)) || null; } catch (e) { S = null; }
 if (!S || S.v !== 1) S = exampleProject();
 // Projects saved before the AI data centre fields existed: fill in the new defaults.
-function upgrade(o) { mepUpgrade(o); fmbUpgrade(o); if (!Array.isArray(o.tasks)) o.tasks = []; if (!o.boards || typeof o.boards !== 'object') o.boards = {}; if (!o.signoff || typeof o.signoff !== 'object') o.signoff = { items: {}, approver: '', approverQual: '', approverDate: '' }; if (!o.signoff.items) o.signoff.items = {}; const ex = exampleProject(); o.dc = Object.assign({}, ex.dc, o.dc || {}); o.sizing = Object.assign({}, ex.sizing, o.sizing || {}); if (!Array.isArray(o.essLoads)) o.essLoads = []; o.dwg = Object.assign({}, ex.dwg, o.dwg || {}); o.review = Object.assign({ sheets: [], map: {}, areas: {}, vaSock: '' }, o.review || {}); if (!Array.isArray(o.dwgRooms)) o.dwgRooms = []; if (!o.cl || typeof o.cl !== 'object') o.cl = {}; if (!Array.isArray(o.assets)) o.assets = []; ['tickets', 'soft', 'capProj', 'milestones'].forEach(k => { if (!Array.isArray(o[k])) o[k] = []; }); o.fmCfg = Object.assign({ sla: {} }, o.fmCfg || {}); o.admin = Object.assign({ budget: '', spent: '', start: '', end: '', owner: '' }, o.admin || {}); o.admin.gates = Object.assign({}, o.admin.gates || {}); lifeKeys().forEach(k => { o.admin.gates[k] = Object.assign({ st: 'Not started', by: '', date: '', note: '' }, o.admin.gates[k] || {}); }); if (!Array.isArray(o.adminLog)) o.adminLog = []; if (!o.tc || typeof o.tc !== 'object' || Array.isArray(o.tc)) o.tc = {}; ['docs', 'risks'].forEach(k => { if (!Array.isArray(o[k])) o[k] = []; }); ['lvt', 'lvInsp', 'lvCert'].forEach(k => { if (!o[k] || typeof o[k] !== 'object' || Array.isArray(o[k])) o[k] = {}; }); o.handover = Object.assign({}, o.handover || {}); o.handover.inc = Object.assign({}, o.handover.inc || {}); o.tcCfg = Object.assign({ cat: '', open: '' }, o.tcCfg || {}); o.fmUpdate = Object.assign({ period: '', by: '', summary: '', highlights: '', issues: '', next: '' }, o.fmUpdate || {}); o.assetCfg = Object.assign({ method: 'SL', residual: 0.1, year: new Date().getFullYear(), start: 1, horizon: 10, repairPct: 0.15 }, o.assetCfg || {}); o.energy = Object.assign({ bulkKwh: '', subKwh: '', lossLimit: 5, ptsTotal: '', ptsSmart: '' }, o.energy || {}); return o; }
+function upgrade(o) { mepUpgrade(o); fmbUpgrade(o); if (!Array.isArray(o.tasks)) o.tasks = []; if (!o.boards || typeof o.boards !== 'object') o.boards = {}; if (!o.signoff || typeof o.signoff !== 'object') o.signoff = { items: {}, approver: '', approverQual: '', approverDate: '' }; if (!o.signoff.items) o.signoff.items = {}; const ex = exampleProject(); o.dc = Object.assign({}, ex.dc, o.dc || {}); o.sizing = Object.assign({}, ex.sizing, o.sizing || {}); if (!Array.isArray(o.essLoads)) o.essLoads = []; o.dwg = Object.assign({}, ex.dwg, o.dwg || {}); o.review = Object.assign({ sheets: [], map: {}, areas: {}, vaSock: '' }, o.review || {}); if (!Array.isArray(o.dwgRooms)) o.dwgRooms = []; if (!o.cl || typeof o.cl !== 'object') o.cl = {}; if (!Array.isArray(o.assets)) o.assets = []; ['tickets', 'soft', 'capProj', 'milestones'].forEach(k => { if (!Array.isArray(o[k])) o[k] = []; }); o.fmCfg = Object.assign({ sla: {} }, o.fmCfg || {}); o.admin = Object.assign({ budget: '', spent: '', start: '', end: '', owner: '' }, o.admin || {}); o.admin.gates = Object.assign({}, o.admin.gates || {}); lifeKeys().forEach(k => { o.admin.gates[k] = Object.assign({ st: 'Not started', by: '', date: '', note: '' }, o.admin.gates[k] || {}); }); if (!Array.isArray(o.adminLog)) o.adminLog = []; if (!o.tc || typeof o.tc !== 'object' || Array.isArray(o.tc)) o.tc = {}; ['docs', 'risks'].forEach(k => { if (!Array.isArray(o[k])) o[k] = []; }); ['lvt', 'lvInsp', 'lvCert'].forEach(k => { if (!o[k] || typeof o[k] !== 'object' || Array.isArray(o[k])) o[k] = {}; }); o.handover = Object.assign({}, o.handover || {}); o.handover.inc = Object.assign({}, o.handover.inc || {}); o.tcCfg = Object.assign({ cat: '', open: '' }, o.tcCfg || {}); o.fmUpdate = Object.assign({ period: '', by: '', summary: '', highlights: '', issues: '', next: '' }, o.fmUpdate || {}); o.assetCfg = Object.assign({ method: 'SL', residual: 0.1, year: new Date().getFullYear(), start: 1, horizon: 10, repairPct: 0.15 }, o.assetCfg || {}); o.energy = Object.assign({ bulkKwh: '', subKwh: '', lossLimit: 5, ptsTotal: '', ptsSmart: '' }, o.energy || {}); o.meter = Object.assign(mtrDefaults(), o.meter || {}); o.meter.m = Object.assign({}, mtrDefaults().m, o.meter.m || {}); return o; }
 upgrade(S);
 let saveT;
 let saveWarned = false;
@@ -1913,7 +1913,7 @@ function cfail(R, key, extra = '') { const n = R.C.filter(c => c.fail === key).l
 /* ---------- views ---------- */
 const VIEWS = [
   ['home', 'Welcome'], ['dashboard', 'Project dashboard'], ['progress', 'Progress board'], ['tasks', 'My tasks'], ['admin', 'Admin centre'], ['project', 'Project & region'], ['area', 'Area load schedule'], ['equipment', 'Equipment loads'], ['lifts-pumps', 'Lifts & pumps'], ['data-centre', 'Data centre'],
-  ['sizing', 'Supply & equipment'], ['circuits', 'Cables & protection'], ['energy', 'Energy management'], ['mech', 'Mechanical services'], ['plumb', 'Plumbing & drainage'], ['treat', 'Water & sewage treatment'], ['mepcomp', 'MEP compliance'], ['compliance', 'Compliance'], ['checklist', 'Design checklist'], ['facilities', 'Facilities'], ['lvcert', 'LV certification & tests'], ['tc', 'Testing & commissioning'], ['registers', 'Documents & risks'], ['handover', 'Handover pack'], ['assets', 'Assets & maintenance'], ['fm', 'FM operations'], ['fmreport', 'Facilities report'], ['fmboardin', 'FM board inputs'], ['fmboard', 'FM performance board'], ['drawings', 'Electrical drawings'], ['review', 'Drawing review'], ['coverage', 'Regional coverage'], ['boq', 'Bill of quantities'], ['report', 'Design report'],
+  ['sizing', 'Supply & equipment'], ['circuits', 'Cables & protection'], ['energy', 'Energy management'], ['meter', 'Meter analysis'], ['mech', 'Mechanical services'], ['plumb', 'Plumbing & drainage'], ['treat', 'Water & sewage treatment'], ['mepcomp', 'MEP compliance'], ['compliance', 'Compliance'], ['checklist', 'Design checklist'], ['facilities', 'Facilities'], ['lvcert', 'LV certification & tests'], ['tc', 'Testing & commissioning'], ['registers', 'Documents & risks'], ['handover', 'Handover pack'], ['assets', 'Assets & maintenance'], ['fm', 'FM operations'], ['fmreport', 'Facilities report'], ['fmboardin', 'FM board inputs'], ['fmboard', 'FM performance board'], ['drawings', 'Electrical drawings'], ['review', 'Drawing review'], ['coverage', 'Regional coverage'], ['boq', 'Bill of quantities'], ['report', 'Design report'],
 ];
 const EXTRA_VIEWS = ['account', 'tcreport', 'regreport', 'faq'];
 let view = (location.hash || '').slice(1); if (!VIEWS.some(v => v[0] === view) && !EXTRA_VIEWS.includes(view)) view = 'home';
@@ -2201,6 +2201,562 @@ V.energy = () => {
   <div><h3>Results</h3><div class="kpis">${[['Baseline', `${f0(E.base / 1000)} MWh/yr`], ['Savings', `${f0(E.savKwh / 1000)} MWh/yr`, pct(E.base ? E.savKwh / E.base : 0)], ['PV used', `${f0(E.pvUse / 1000)} MWh/yr`], ['Grid import', `${f0(E.imp / 1000)} MWh/yr`], ['Net EUI', `${f0(E.eui)} kWh/m²`, !isFinite(E.eui) ? 'floor area not known' : E.eui <= e.benchmark ? 'within benchmark' : 'above benchmark'], ['Annual cost', `${esc(e.currency)} ${f0(E.cost)}`, `saving ${f0(E.costSave)}`], ['Carbon', `${f1(E.tco2)} tCO₂e/yr`], ['MD after management', `${f0(E.mdAfter)} kVA`, `from ${f0(R.md)} kVA`], ['PF correction', `${f0(E.bank)} kVAr`, `needs ${f0(E.q)} kVAr`]].map(([a, b, c]) => `<div class="kpi"><span>${a}</span><b>${b}</b>${c ? `<small>${c}</small>` : ''}</div>`).join('')}</div>
    <p class="note">End-use split: lighting ${pct(e.shares.lighting)}, HVAC ${pct(e.shares.hvac)}, pumps & fans ${pct(e.shares.pumps)}, other ${pct(e.shares.other)}. Floor area ${f0(E.area)} m².</p></div></div>${energyProgramme()}</section>`;
 };
+/* ---------- Meter analysis: raw meter readings (Excel / CSV / paste) → consumption, cost, power factor, savings, long-term projection, dashboard and PowerPoint.
+   Every column except one of kWh / kW / kVA / power factor is optional – missing values are derived where physics allows and the page says what it derived. Runs in the browser; nothing is uploaded. ---------- */
+const MTR_MEAS = [['led', 'LED lighting with daylight dimming', 'lighting', 0.3, 2.5], ['pir', 'Presence detection', 'lighting', 0.15, 3], ['bms', 'BMS optimisation', 'hvac', 0.15, 3.5], ['hrv', 'Heat recovery ventilation', 'hvac', 0.1, 7], ['vsd', 'VSDs on pumps and fans', 'pumps', 0.25, 3], ['mt', 'Sub-metering, monitoring & targeting', 'all', 0.05, 1.5]];
+const MTR_MON = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'], MTR_MONN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+let MTR_PEND = null; // the file just read (kept in memory only, so the columns can be changed without uploading again)
+function mtrDefaults() { return { file: '', example: false, rows: [], prof: null, meta: null, mult: 1, kind: 'auto', tariff: '', start: '', demandRate: '', pfTarget: 0.95, pfPen: 1, years: 10, growth: '', esc: 5, disc: 8, pvCapex: 900, bankCapex: 30, bessCapex: 350, shed: 10, pvShare: 30, m: { led: true, pir: true, bms: true, hrv: false, vsd: true, mt: true, pv: true, pfc: true, peak: true } }; }
+const mtrRound = (v, d) => v == null ? null : Math.round(v * Math.pow(10, d)) / Math.pow(10, d);
+const mtrLbl = m => MTR_MONN[m.mo] + ' ' + String(m.y).slice(2);
+const mtrMed = a => { const s = a.filter(x => x != null && isFinite(x)).sort((p, q) => p - q); return s.length ? (s.length % 2 ? s[(s.length - 1) / 2] : (s[s.length / 2 - 1] + s[s.length / 2]) / 2) : null; };
+
+/* --- reading values and dates from spreadsheet cells and text --- */
+function mtrNum(v) {
+  if (v == null || v === '') return null; if (typeof v === 'number') return isFinite(v) ? v : null;
+  let s = String(v).trim(); if (!s) return null; const pc = /%\s*$/.test(s); s = s.replace(/[^\d.,\-eE+]/g, ''); if (!/\d/.test(s)) return null;
+  if (s.includes(',') && s.includes('.')) s = s.lastIndexOf(',') > s.lastIndexOf('.') ? s.replace(/\./g, '').replace(',', '.') : s.replace(/,/g, '');
+  else if (s.includes(',')) s = /,\d{3}(?!\d)/.test(s) && !/,\d{1,2}$/.test(s) ? s.replace(/,/g, '') : s.replace(',', '.');
+  const n = parseFloat(s); return isFinite(n) ? (pc ? n / 100 : n) : null;
+}
+function mtrPf(v) { if (v == null) return null; v = Math.abs(v); if (v > 1 && v <= 100) v /= 100; return v > 0 && v <= 1 ? v : null; }
+function mtrDate(v) {
+  if (v == null || v === '') return null; if (v instanceof Date) return v.getTime();
+  if (typeof v === 'number') { if (v > 20000 && v < 80000) return Math.round((v - 25569) * 864e5); return v > 1e11 ? v : null; }
+  const s = String(v).trim(); let m;
+  if ((m = s.match(/^(\d{4})[-\/.](\d{1,2})(?:[-\/.](\d{1,2}))?(?:[ T](\d{1,2}):(\d{2})(?::(\d{2}))?)?/))) return Date.UTC(+m[1], +m[2] - 1, +(m[3] || 1), +(m[4] || 0), +(m[5] || 0), +(m[6] || 0));
+  if ((m = s.match(/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{2,4})(?:[ T,]+(\d{1,2}):(\d{2})(?::(\d{2}))?\s*(am|pm)?)?/i))) {
+    let a = +m[1], b = +m[2], y = +m[3]; if (y < 100) y += 2000; let d = a, mo = b; if (b > 12 && a <= 12) { d = b; mo = a; }
+    let h = +(m[4] || 0); if (m[7]) { const pm = /pm/i.test(m[7]); if (pm && h < 12) h += 12; if (!pm && h === 12) h = 0; }
+    return mo >= 1 && mo <= 12 ? Date.UTC(y, mo - 1, d, h, +(m[5] || 0), +(m[6] || 0)) : null;
+  }
+  if ((m = s.match(/^(\d{1,2})(?:st|nd|rd|th)?[\s-]+([A-Za-z]{3,9})\.?[\s,-]+(\d{2,4})/))) { const mo = MTR_MON.indexOf(m[2].slice(0, 3).toLowerCase()); if (mo >= 0) return Date.UTC(+m[3] < 100 ? 2000 + +m[3] : +m[3], mo, +m[1]); }
+  if ((m = s.match(/^([A-Za-z]{3,9})\.?[\s,-]+(?:(\d{1,2})(?:st|nd|rd|th)?[\s,-]+)?(\d{2,4})$/))) { const mo = MTR_MON.indexOf(m[1].slice(0, 3).toLowerCase()); if (mo >= 0) return Date.UTC(+m[3] < 100 ? 2000 + +m[3] : +m[3], mo, +(m[2] || 1)); }
+  return null;
+}
+function mtrCsv(text) {
+  const s = String(text || '').replace(/^﻿/, ''), first = s.split(/\r?\n/).find(l => l.trim()) || '';
+  const cnt = ch => { let n = 0, q = false; for (const c of first) { if (c === '"') q = !q; else if (c === ch && !q) n++; } return n; };
+  const dl = [['\t', cnt('\t')], [';', cnt(';')], [',', cnt(',')]].sort((a, b) => b[1] - a[1])[0], delim = dl[1] ? dl[0] : ',';
+  const rows = []; let row = [], f = '', q = false;
+  for (let i = 0; i < s.length; i++) {
+    const ch = s[i];
+    if (q) { if (ch === '"') { if (s[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += ch; }
+    else if (ch === '"') q = true; else if (ch === delim) { row.push(f.trim()); f = ''; }
+    else if (ch === '\n' || ch === '\r') { if (ch === '\r' && s[i + 1] === '\n') i++; row.push(f.trim()); rows.push(row); row = []; f = ''; }
+    else f += ch;
+  }
+  if (f !== '' || row.length) { row.push(f.trim()); rows.push(row); }
+  return rows.filter(r => r.some(c => c !== ''));
+}
+/* --- Excel (.xlsx) reader: a ZIP of XML parts, inflated with the browser's own DecompressionStream --- */
+async function mtrInflate(u8) { const ds = new DecompressionStream('deflate-raw'), w = ds.writable.getWriter(); w.write(u8); w.close(); return new Uint8Array(await new Response(ds.readable).arrayBuffer()); }
+async function mtrUnzip(buf) {
+  const u = new Uint8Array(buf), dv = new DataView(buf); let eo = -1;
+  for (let i = u.length - 22; i >= Math.max(0, u.length - 70000); i--) if (dv.getUint32(i, true) === 0x06054b50) { eo = i; break; }
+  if (eo < 0) throw new Error('this is not an Excel .xlsx file');
+  const n = dv.getUint16(eo + 10, true), ents = {}; let p = dv.getUint32(eo + 16, true); const dec = new TextDecoder();
+  for (let i = 0; i < n; i++) { if (dv.getUint32(p, true) !== 0x02014b50) break; const nl = dv.getUint16(p + 28, true), el = dv.getUint16(p + 30, true), cl = dv.getUint16(p + 32, true); ents[dec.decode(u.subarray(p + 46, p + 46 + nl))] = { m: dv.getUint16(p + 10, true), cs: dv.getUint32(p + 20, true), lh: dv.getUint32(p + 42, true) }; p += 46 + nl + el + cl; }
+  return { has: nm => !!ents[nm], names: () => Object.keys(ents), text: async nm => { const e = ents[nm]; if (!e) return ''; const s = e.lh + 30 + dv.getUint16(e.lh + 26, true) + dv.getUint16(e.lh + 28, true), raw = u.subarray(s, s + e.cs); return dec.decode(e.m === 0 ? raw : await mtrInflate(raw)); } };
+}
+async function mtrXlsxTables(buf) {
+  const z = await mtrUnzip(buf), X = t => new DOMParser().parseFromString(t, 'text/xml');
+  const shared = z.has('xl/sharedStrings.xml') ? [...X(await z.text('xl/sharedStrings.xml')).getElementsByTagName('si')].map(si => [...si.getElementsByTagName('t')].filter(t => !t.parentNode || t.parentNode.nodeName !== 'rPh').map(t => t.textContent).join('')) : [];
+  const wb = X(await z.text('xl/workbook.xml')), rels = X(await z.text('xl/_rels/workbook.xml.rels')), tg = {};
+  [...rels.getElementsByTagName('Relationship')].forEach(r => { tg[r.getAttribute('Id')] = r.getAttribute('Target'); });
+  const out = [];
+  for (const sh of [...wb.getElementsByTagName('sheet')]) {
+    let tp = tg[sh.getAttribute('r:id')] || ''; tp = tp.startsWith('/') ? tp.slice(1) : 'xl/' + tp; if (!z.has(tp)) continue;
+    const doc = X(await z.text(tp)), rows = [];
+    [...doc.getElementsByTagName('row')].forEach(rw => {
+      const r = []; [...rw.getElementsByTagName('c')].forEach(c => {
+        const ref = c.getAttribute('r') || '', cm = ref.match(/^([A-Z]+)/); let ci = 0; if (cm) for (const ch of cm[1]) ci = ci * 26 + ch.charCodeAt(0) - 64; ci = Math.max(0, ci - 1);
+        const t = c.getAttribute('t'), ve = c.getElementsByTagName('v')[0]; let val = '';
+        if (t === 'inlineStr') val = [...c.getElementsByTagName('t')].map(x => x.textContent).join('');
+        else if (ve) { const tx = ve.textContent; val = t === 's' ? (shared[+tx] ?? '') : t === 'str' ? tx : t === 'b' ? (tx === '1' ? 'TRUE' : 'FALSE') : t === 'e' ? '' : (isFinite(+tx) && tx !== '' ? +tx : tx); }
+        r[ci] = val;
+      });
+      for (let i = 0; i < r.length; i++) if (r[i] === undefined) r[i] = '';
+      if (r.some(v => v !== '')) rows.push(r);
+    });
+    if (rows.length) out.push({ name: sh.getAttribute('name') || 'Sheet', table: rows });
+  }
+  if (!out.length) throw new Error('the workbook has no readable sheet');
+  return out;
+}
+/* --- column detection from the header row --- */
+function mtrClass(h) {
+  const s = String(h == null ? '' : h).toLowerCase().trim(); if (!s) return null;
+  if (/kvar|reactive|\bvarh?\b/.test(s)) return 'kvar';
+  if (/kva|apparent/.test(s)) return 'kva';
+  if (/power\s*factor|\bpf\b|cos\s*[φ(ϕ]|cosphi|p\.f/.test(s)) return 'pf';
+  if (/unit\s*(cost|price|rate)|tariff|\brate\b|price|p\/kwh|per\s*kwh|\/\s*kwh/.test(s)) return 'unit';
+  if (/(^|\s)(total\s*)?(cost|bill|amount|charge|invoice)(\s|$)/.test(s) && !/kwh/.test(s)) return 'cost';
+  if (/date|time|period|month|timestamp|\bday\b/.test(s)) return 'time';
+  if (/\bkw\b|active\s*power|^load/.test(s)) return 'kw';
+  if (/kwh|mwh|energy|consum|import|usage|units?\b|reading|register|index/.test(s)) return 'kwh';
+  if (/demand|\bmax/.test(s)) return 'kva';
+  return null;
+}
+function mtrDetect(table) {
+  for (let i = 0; i < Math.min(15, table.length); i++) {
+    const c = {}; let n = 0, ke = false, sc = 1;
+    table[i].forEach((h, j) => { const k = mtrClass(h); if (k && c[k] == null) { c[k] = j; n++; if (k === 'kvar' && /varh/i.test(h)) ke = true; if (k === 'kwh' && /mwh/i.test(String(h)) && !/kwh/i.test(String(h))) sc = 1000; } });
+    if ((n >= 2 || (n >= 1 && table[i].length === 1)) && (c.kwh != null || c.kva != null || c.pf != null || c.kw != null)) return { hdr: i, cols: c, kvarEnergy: ke, scale: sc, heads: table[i].map(x => String(x)) };
+  }
+  // no header row: positional Date, kWh, kVA, kVAr, power factor, unit cost – or the same without the date
+  const w = Math.max(...table.slice(0, 5).map(r => r.length)), dates = table.slice(0, 5).filter(r => mtrDate(r[0]) != null && !(typeof r[0] === 'number' && r[0] < 20000)).length >= Math.min(3, table.length);
+  const order = dates ? ['time', 'kwh', 'kva', 'kvar', 'pf', 'unit'] : ['kwh', 'kva', 'kvar', 'pf', 'unit'], c = {}; order.forEach((k, i) => { if (i < w) c[k] = i; });
+  const textRow = table.length > 1 && table[0].every(x => mtrNum(x) == null && mtrDate(x) == null);
+  return { hdr: textRow ? 0 : -1, cols: c, kvarEnergy: false, scale: 1, heads: textRow ? table[0].map(x => String(x)) : Array.from({ length: w }, (_, i) => 'Column ' + (i + 1)) };
+}
+function mtrAgg(recs, ms) {
+  const mp = new Map();
+  recs.forEach(r => {
+    const k = Math.floor(r.t / ms); let a = mp.get(k); if (!a) mp.set(k, a = { t: k * ms, kwh: null, kw: null, kva: null, kvar: null, ps: 0, pw: 0, us: 0, uw: 0, cost: null });
+    if (r.kwh != null) a.kwh = (a.kwh || 0) + r.kwh; ['kw', 'kva', 'kvar'].forEach(f => { if (r[f] != null) a[f] = Math.max(a[f] == null ? -Infinity : a[f], r[f]); });
+    const w = r.kwh != null ? r.kwh : 1; if (r.pf != null) { a.ps += r.pf * w; a.pw += w; } if (r.unit != null) { a.us += r.unit * w; a.uw += w; } if (r.cost != null) a.cost = (a.cost || 0) + r.cost;
+  });
+  return [...mp.values()].sort((x, y) => x.t - y.t).map(a => ({ t: a.t, kwh: a.kwh, kw: a.kw, kva: a.kva, kvar: a.kvar, pf: a.pw ? a.ps / a.pw : null, unit: a.uw ? a.us / a.uw : null, cost: a.cost }));
+}
+/* --- turn a table of readings into stored interval rows (cumulative registers are differenced; gaps are derived where possible) --- */
+function mtrImport(table, name, det, kind) {
+  det = det || mtrDetect(table); const col = det.cols, has0 = k => col[k] != null && col[k] >= 0, g = (r, k) => has0(k) ? r[col[k]] : null;
+  const body = table.slice(det.hdr + 1).filter(r => r.some(c => c !== '' && c != null));
+  if (!has0('kwh') && !has0('kw') && !has0('kva') && !has0('pf')) throw new Error('no kWh, kW, kVA or power-factor column found – choose the columns below');
+  let recs = body.map((r, i) => ({ i, t: has0('time') ? mtrDate(g(r, 'time')) : i, kwh: mtrNum(g(r, 'kwh')), kw: mtrNum(g(r, 'kw')), kva: mtrNum(g(r, 'kva')), kvar: mtrNum(g(r, 'kvar')), pf: mtrPf(mtrNum(g(r, 'pf'))), unit: mtrNum(g(r, 'unit')), cost: mtrNum(g(r, 'cost')) }));
+  let badDates = 0; if (has0('time')) { const n0 = recs.length; recs = recs.filter(x => x.t != null); badDates = n0 - recs.length; recs.sort((a, b) => a.t - b.t || a.i - b.i); }
+  if (recs.length < 1) throw new Error('no readable rows – check the date column');
+  if (det.scale !== 1) recs.forEach(r => { if (r.kwh != null) r.kwh *= det.scale; });
+  const want = kind || 'auto', head = k => String(det.heads[col[k]] || '');
+  const isCum = k => { const v = recs.map(r => r[k]).filter(x => x != null); if (v.length < 4) return false; let dn = 0; for (let i = 1; i < v.length; i++) if (v[i] < v[i - 1]) dn++; if (dn > Math.max(1, Math.floor((v.length - 1) * 0.1))) return false; const h = head(k); return !/consum|usage|used|interval/i.test(h) && /reading|register|cumul|index|total|meter/i.test(h); };
+  const cumKwh = has0('kwh') && (want === 'cumulative' || (want === 'auto' && isCum('kwh'))), cumVar = has0('kvar') && det.kvarEnergy && (want === 'cumulative' || (want === 'auto' && (cumKwh || isCum('kvar'))));
+  let rollovers = 0; const keys = [cumKwh && 'kwh', cumVar && 'kvar'].filter(Boolean);
+  if (keys.length) { const prev = {}, out = []; recs.forEach((r, i) => { const c = { ...r, t0: i ? recs[i - 1].t : null }; keys.forEach(k => { const v = r[k]; if (v == null) { c[k] = null; return; } if (prev[k] == null) { c[k] = null; prev[k] = v; return; } const d = v - prev[k]; prev[k] = v; if (d < 0) { rollovers++; c[k] = null; } else c[k] = d; }); if (i) out.push(c); }); recs = out; if (!recs.length) throw new Error('only one cumulative reading – at least two are needed'); }
+  let dtH = 730.5; if (has0('time') && recs.length > 1) { const dl = []; for (let i = 1; i < recs.length; i++) { const d = recs[i].t - recs[i - 1].t; if (d > 0) dl.push(d); } dtH = (mtrMed(dl) || 2629800000) / 3.6e6; }
+  let prorated = false, spanDays = null;
+  if (keys.includes('kwh') && has0('time') && dtH > 200) { // readings are rarely on month-ends: spread each reading period over the calendar months it covers, by days
+    const DAY = 864e5, E = t => (t % DAY === 0 && new Date(t).getUTCDate() !== 1) ? t + DAY : t, out = []; // a date-only reading closes that day, except the 1st, which closes the previous month
+    spanDays = (E(recs[recs.length - 1].t) - E(recs[0].t0)) / DAY;
+    recs.forEach(r => {
+      const a = E(r.t0), b = E(r.t); if (!(b > a)) { out.push(r); return; }
+      const parts = []; let cur = a; while (cur < b && parts.length < 60) { const d = new Date(cur), e = Math.min(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 1), b); parts.push({ s: cur, e }); cur = e; }
+      if (parts.length > 1) prorated = true; const main = parts.reduce((m, p) => (p.e - p.s) > (m.e - m.s) ? p : m, parts[0]);
+      parts.forEach(p => { const f = (p.e - p.s) / (b - a), q = { ...r, t: Math.floor((p.s + p.e) / 2), cd: (p.e - p.s) / DAY }; ['kwh', 'cost'].forEach(k => { if (q[k] != null) q[k] *= f; }); if (cumVar && q.kvar != null) q.kvar *= f; if (p !== main) { q.kva = null; q.kw = null; } out.push(q); });
+    });
+    recs = out;
+  }
+  const der = { kwh: 0, kw: 0, pf: 0, kva: 0, kvar: 0 };
+  recs.forEach(r => {
+    if (r.kwh == null && r.kw != null && dtH <= 48) { r.kwh = r.kw * dtH; der.kwh++; }
+    const kwE = r.kw != null ? r.kw : (r.kwh != null && dtH ? r.kwh / dtH : null);
+    if (r.kw == null && kwE != null && dtH <= 1.5) { r.kw = kwE; der.kw++; }
+    if (r.pf == null) { let p = null;
+      if (r.kw != null && r.kva > 0) p = r.kw / r.kva; else if (r.kva > 0 && r.kvar != null) p = Math.sqrt(Math.max(0, 1 - Math.pow(r.kvar / r.kva, 2)));
+      else if (det.kvarEnergy && r.kwh != null && r.kvar != null && (r.kwh || r.kvar)) p = r.kwh / Math.hypot(r.kwh, r.kvar); else if (kwE != null && r.kvar != null && !det.kvarEnergy && (kwE || r.kvar)) p = kwE / Math.hypot(kwE, r.kvar);
+      if (p != null && p > 0) { r.pf = Math.min(1, p); der.pf++; } }
+    if (r.kva == null && !has0('kva') && kwE != null && r.pf > 0) { r.kva = kwE / r.pf; der.kva++; }
+    if (r.kvar == null && !has0('kvar') && r.kva != null && r.pf != null) { r.kvar = r.kva * Math.sin(Math.acos(r.pf)); der.kvar++; }
+  });
+  let prof = null; if (dtH <= 1.5 && has0('time')) { const s = Array(24).fill(0), n = Array(24).fill(0); recs.forEach(r => { const k = r.kw != null ? r.kw : null; if (k != null) { const h = new Date(r.t).getUTCHours(); s[h] += k; n[h]++; } }); if (n.some(x => x)) prof = { kw: s.map((v, i) => n[i] ? mtrRound(v / n[i], 2) : null), n }; }
+  let agg = ''; const nIn = body.length;
+  if (recs.length > 12000 && dtH < 1) { recs = mtrAgg(recs, 3.6e6); dtH = 1; agg = 'hourly'; }
+  if (recs.length > 12000 && dtH < 24) { recs = mtrAgg(recs, 864e5); dtH = 24; agg = 'daily'; }
+  const hasN = k => recs.some(r => r[k] != null), has = { kwh: hasN('kwh'), kw: hasN('kw'), kva: hasN('kva'), kvar: hasN('kvar'), pf: hasN('pf'), unit: hasN('unit'), cost: hasN('cost'), time: has0('time') };
+  if (!has.kwh && !has.kw && !has.kva && !has.pf) throw new Error('no numbers found in the kWh, kW, kVA or power-factor column – choose the columns below');
+  const rows = recs.map(r => [has0('time') ? r.t : r.i, mtrRound(r.kwh, 3), mtrRound(r.kw, 3), mtrRound(r.kva, 3), mtrRound(r.kvar, 3), mtrRound(r.pf, 4), mtrRound(r.unit, 5), mtrRound(r.cost, 2), mtrRound(r.cd, 3)]);
+  const prov = {}; ['kwh', 'kw', 'kva', 'kvar', 'pf', 'unit', 'cost', 'time'].forEach(k => { prov[k] = has0(k); });
+  return { rows, prof, meta: { dtH, n: rows.length, nIn, prorated, spanDays, kind: keys.includes('kwh') ? 'cumulative' : 'interval', cumVar, rollovers, badDates, derived: der, has, prov, noTime: !has0('time'), cols: col, heads: det.heads, hdr: det.hdr, kvarEnergy: det.kvarEnergy, scale: det.scale, agg } };
+}
+function mtrApply(res, name, extra) { const M = S.meter; M.rows = res.rows; M.prof = res.prof; M.meta = res.meta; M.file = name; M.example = false; Object.assign(M, extra || {}); persist(); }
+
+/* --- analysis --- */
+function mtrReg(y) { const n = y.length; let sx = 0, sy = 0, sxy = 0, sxx = 0; y.forEach((v, i) => { sx += i; sy += v; sxy += i * v; sxx += i * i; }); const den = n * sxx - sx * sx || 1, b = (n * sxy - sx * sy) / den, a = (sy - b * sx) / n, m = sy / n; let ssr = 0, sst = 0; y.forEach((v, i) => { ssr += Math.pow(v - (a + b * i), 2); sst += Math.pow(v - m, 2); }); return { a, b, r2: sst ? 1 - ssr / sst : 0 }; }
+function mtrCalc() {
+  const M = S.meter; if (!M || !M.rows || !M.rows.length || !M.meta) return null;
+  const meta = M.meta, has = meta.has, mul = +M.mult > 0 ? +M.mult : 1, cur = S.energy.currency || '';
+  const tariff = M.tariff !== '' && M.tariff != null && isFinite(+M.tariff) ? +M.tariff : (+S.energy.tariff || 0);
+  const dr = M.demandRate !== '' && M.demandRate != null && isFinite(+M.demandRate) ? +M.demandRate : (+S.energy.demand || 0);
+  const tgt = +M.pfTarget > 0 && +M.pfTarget <= 1 ? +M.pfTarget : 0.95, N = Math.max(1, Math.min(30, Math.round(+M.years) || 10)), sc = x => x == null ? null : x * mul;
+  let base0 = 0; if (meta.noTime) { const m0 = /^(\d{4})-(\d{2})$/.exec(M.start || ''); if (m0) base0 = Date.UTC(+m0[1], +m0[2] - 1, 1); else { const d = new Date(); base0 = Date.UTC(d.getUTCFullYear(), d.getUTCMonth() - M.rows.length, 1); } }
+  const rows = M.rows.map(a => { const t = meta.noTime ? (() => { const d = new Date(base0); return Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + a[0], 1); })() : a[0]; const o = { t, kwh: sc(a[1]), kw: sc(a[2]), kva: sc(a[3]), kvar: sc(a[4]), pf: a[5], unit: a[6], cost: a[7], cd: a[8] }; o.u = o.unit != null ? o.unit : tariff; o.c = o.cost != null ? o.cost : (o.kwh != null ? o.kwh * o.u : null); return o; });
+  const dtH = meta.dtH, spanH = meta.spanDays > 0 ? meta.spanDays * 24 : Math.max(dtH, (rows[rows.length - 1].t - rows[0].t) / 3.6e6 + dtH), years = Math.max(spanH / 8766, 1 / 24);
+  // calendar months
+  const mp = new Map();
+  rows.forEach(r => {
+    const d = new Date(r.t), k = d.getUTCFullYear() * 12 + d.getUTCMonth(); let m = mp.get(k); if (!m) mp.set(k, m = { k, y: d.getUTCFullYear(), mo: d.getUTCMonth(), kwh: null, ec: null, cost0: null, kva: null, kw: null, kvar: null, ps: 0, pw: 0, ds: new Set(), n: 0, cd: 0, hasCd: false });
+    m.n++; if (r.kwh != null) m.kwh = (m.kwh || 0) + r.kwh; if (r.c != null) m.ec = (m.ec || 0) + r.c; if (r.cost != null) m.cost0 = (m.cost0 || 0) + r.cost;
+    ['kva', 'kw', 'kvar'].forEach(f => { if (r[f] != null) m[f] = Math.max(m[f] == null ? -Infinity : m[f], r[f]); });
+    const w = r.kwh != null ? r.kwh : 1; if (r.pf != null) { m.ps += r.pf * w; m.pw += w; } m.ds.add(Math.floor(r.t / 864e5)); if (r.cd != null) { m.cd += r.cd; m.hasCd = true; }
+  });
+  const months = [...mp.values()].sort((a, b) => a.k - b.k).map(m => {
+    const dim = new Date(Date.UTC(m.y, m.mo + 1, 0)).getUTCDate(), cov = m.hasCd ? Math.min(1, m.cd / dim) : dtH >= 200 ? 1 : Math.min(1, m.ds.size / dim);
+    const peakKw = m.kw != null ? m.kw : (m.kva != null && m.pw ? m.kva * (m.ps / m.pw) : null), dem = !has.cost && dr > 0 && m.kva != null ? m.kva * dr : 0;
+    return { ...m, dim, cov, partial: cov < 0.9, pf: m.pw ? m.ps / m.pw : null, kw: peakKw, dem, cost: m.ec != null || dem ? (m.ec || 0) + dem : null, unitAvg: m.kwh && m.ec != null ? m.ec / m.kwh : null, label: mtrLbl(m) };
+  });
+  months.forEach((m, i) => { const p = months[i - 1]; m.mom = p && p.kwh && m.kwh != null && m.k - p.k === 1 ? (m.kwh - p.kwh) / p.kwh : null; });
+  const full = months.filter(m => !m.partial), nMo = full.length, sum = (a, f) => a.reduce((s, x) => s + (x[f] || 0), 0);
+  const totKwh = has.kwh ? sum(months, 'kwh') : null, totCost = months.some(m => m.cost != null) ? sum(months, 'cost') : null, totDem = sum(months, 'dem'), energyCost = months.some(m => m.ec != null) ? sum(months, 'ec') : null;
+  const A = totKwh != null ? totKwh / years : null, Ac = totCost != null ? totCost / years : null, uE = totKwh && energyCost != null ? energyCost / totKwh : tariff, unitAvg = totKwh && totCost != null ? totCost / totKwh : null;
+  // power factor, demand, load factor
+  const pfm = months.filter(m => m.pf != null), pfAvg = pfm.length ? (pfm.reduce((s, m) => s + m.pf * (m.kwh || 1), 0) / pfm.reduce((s, m) => s + (m.kwh || 1), 0)) : null;
+  const pfMin = pfm.length ? pfm.reduce((a, b) => b.pf < a.pf ? b : a) : null, below = pfm.filter(m => m.pf < tgt - 1e-9);
+  const pk = months.filter(m => m.kva != null).reduce((a, b) => !a || b.kva > a.kva ? b : a, null), peakKva = pk ? pk.kva : null;
+  const kwAll = months.map(m => m.kw).filter(x => x != null), peakKw = kwAll.length ? Math.max(...kwAll) : (peakKva != null && pfAvg ? peakKva * pfAvg : null);
+  const avgKw = totKwh != null ? totKwh / spanH : null, lf = avgKw != null && peakKw ? Math.min(1, avgKw / peakKw) : null;
+  const penAnn = pfm.reduce((s, m) => s + (m.pf < tgt && m.ec != null ? m.ec * Math.min(0.4, (+M.pfPen || 0) / 100 * ((tgt - m.pf) / 0.01)) : 0), 0) / years;
+  // trend, seasonality, anomalies
+  const ky = full.filter(m => m.kwh != null), n = ky.length; let season = null, trend = { n, ok: false };
+  if (n >= 12) { const s = Array(12).fill(0), c = Array(12).fill(0), mean = ky.reduce((a, m) => a + m.kwh, 0) / n; ky.forEach(m => { s[m.mo] += m.kwh; c[m.mo]++; }); const idx = s.map((v, i) => c[i] ? v / c[i] / mean : null); if (idx.every(x => x != null)) { const hi = idx.indexOf(Math.max(...idx)), lo = idx.indexOf(Math.min(...idx)); season = { idx, hi, lo }; } }
+  if (n >= 6) { const des = season && n >= 24 ? ky.map(m => m.kwh / season.idx[m.mo]) : ky.map(m => m.kwh), rg = mtrReg(des), mean = des.reduce((a, b) => a + b, 0) / n; trend = { n, ok: true, b: rg.b, r2: rg.r2, pctYr: mean ? rg.b * 12 / mean : 0, deseason: !!(season && n >= 24), fit: ky.map((m, i) => (rg.a + rg.b * i) * (season && n >= 24 ? season.idx[m.mo] : 1)), keys: ky.map(m => m.k) }; }
+  let yoy = null; if (n >= 24) { const l = ky.slice(-12), p = ky.slice(-24, -12), a = l.reduce((s, m) => s + m.kwh, 0), b = p.reduce((s, m) => s + m.kwh, 0); if (b) yoy = (a - b) / b; }
+  const anomalies = []; if (n >= 6) { const mean = ky.reduce((a, m) => a + m.kwh, 0) / n, sd = Math.sqrt(ky.reduce((a, m) => a + Math.pow(m.kwh - mean, 2), 0) / n); ky.forEach(m => { const z = sd ? (m.kwh - mean) / sd : 0; if (Math.abs(z) > 2 && !(season && n >= 24)) anomalies.push({ m, why: (z > 0 ? 'High' : 'Low') + ' consumption (' + (z > 0 ? '+' : '') + z.toFixed(1) + ' standard deviations)' }); else if (m.mom != null && Math.abs(m.mom) > 0.3 && !season) anomalies.push({ m, why: 'Changed ' + (m.mom > 0 ? '+' : '') + Math.round(m.mom * 100) + '% on the previous month' }); }); }
+  months.forEach(m => { if (m.pf != null && m.pf < 0.85) anomalies.push({ m, pf: true, why: 'Power factor ' + m.pf.toFixed(2) + ' – well below target' }); });
+  // daily profile
+  let prof = null; if (M.prof && M.prof.kw) { const v = M.prof.kw.map(x => x == null ? null : x * mul), ok = v.filter(x => x != null); if (ok.length >= 12) { const mean = ok.reduce((a, b) => a + b, 0) / ok.length, mn = Math.min(...ok), mx = Math.max(...ok), night = [0, 1, 2, 3, 4, 5].map(h => v[h]).filter(x => x != null); prof = { v, mean, base: mn, baseShare: mean ? mn / mean : null, peakH: v.indexOf(mx), peakKw: mx, nightShare: night.length && mean ? night.reduce((a, b) => a + b, 0) / night.length / mean : null }; } }
+  // cost-reduction modules
+  const sh = S.energy.shares, X = R.X || {}, E0 = EREG[X.dreg] || [0.3, 1200], yld = S.energy.pvYield !== '' && S.energy.pvYield != null ? +S.energy.pvYield : E0[1], co2 = S.energy.co2 !== '' && S.energy.co2 != null ? +S.energy.co2 : E0[0];
+  const mm = M.m, meas = [], pf0 = pfAvg || 0.9; let effKwh = 0, pv = null, pfc = null, pks = null, capex = 0, saveYr = 0, saveDemand0 = 0, savePen0 = 0, saveEnergy0 = 0;
+  if (A != null) {
+    MTR_MEAS.forEach(([k, l, use, pc, pb]) => { const kwh = A * (use === 'all' ? 1 : (sh[use] || 0)) * pc; meas.push({ k, l, on: !!mm[k], kwh, save: kwh * uE, capex: kwh * uE * pb, pb, kind: 'eff' }); });
+    const mtv = mm.mt ? 0.05 : 0, prod = list => 1 - list.reduce((a, s) => a * (1 - s), 1), sv = { lighting: prod([mm.led ? 0.3 : 0, mm.pir ? 0.15 : 0, mtv]), hvac: prod([mm.bms ? 0.15 : 0, mm.hrv ? 0.1 : 0, mtv]), pumps: prod([mm.vsd ? 0.25 : 0, mtv]), other: prod([mtv]) };
+    effKwh = A * (sh.lighting * sv.lighting + sh.hvac * sv.hvac + sh.pumps * sv.pumps + sh.other * sv.other);
+    meas.filter(x => x.on).forEach(x => { capex += x.capex; });
+    if (mm.pv) { const netA = A - effKwh, kwp = Math.max(0, Math.round((+M.pvShare || 0) / 100 * netA / yld / 5) * 5), gen = kwp * yld, use = Math.min(gen * 0.9, netA); pv = { kwp, gen, use, save: use * uE, capex: kwp * (+M.pvCapex || 0), yld }; capex += pv.capex; }
+  }
+  if (mm.pfc && has.pf && pfAvg != null && pfAvg < tgt && peakKw) { const q = peakKw * (Math.tan(Math.acos(pfAvg)) - Math.tan(Math.acos(tgt))), bank = Math.max(25, Math.ceil(q / 25) * 25), newKva = peakKw / tgt, red = peakKva != null ? Math.max(0, peakKva - newKva) : 0; pfc = { q, bank, red, saveDem: red * dr * 12, savePen: penAnn, save: red * dr * 12 + penAnn, capex: bank * (+M.bankCapex || 0) }; capex += pfc.capex; savePen0 = pfc.savePen; saveDemand0 += pfc.saveDem; }
+  if (mm.peak && peakKva && dr > 0) { const kva = peakKva * (+M.shed || 0) / 100; pks = { kva, save: kva * dr * 12, capex: kva * pf0 * (+M.bessCapex || 0) }; capex += pks.capex; saveDemand0 += pks.save; }
+  saveEnergy0 = (effKwh + (pv ? pv.use : 0)) * uE; saveYr = saveEnergy0 + saveDemand0 + savePen0;
+  // long-term projection
+  const growthAuto = trend.ok ? Math.max(-0.05, Math.min(0.08, trend.pctYr)) : 0.02, g = M.growth !== '' && M.growth != null && isFinite(+M.growth) ? +M.growth / 100 : growthAuto, esc = (+M.esc || 0) / 100, disc = (+M.disc || 0) / 100;
+  const baseYear = months[months.length - 1].y, proj = []; let cum = -capex, npv = -capex, payback = null;
+  for (let y = 0; y <= N; y++) {
+    const f = Math.pow(1 + g, y), e = Math.pow(1 + esc, y), kwhB = A != null ? A * f : null, costB = Ac != null ? Ac * f * e : (Ac === null && totDem ? totDem / years * e * f : null);
+    const effY = y && A != null ? effKwh / A * kwhB : 0, pvY = y && pv ? Math.min(pv.use * Math.pow(0.995, y), Math.max(0, kwhB - effY)) : 0;
+    const sav = y === 0 ? 0 : (effY + pvY) * uE * e + saveDemand0 * e + savePen0 * f * e;
+    const costM = costB != null ? costB - sav : null, kwhM = kwhB != null ? kwhB - effY - pvY : null;
+    if (y > 0) { cum += sav; npv += sav / Math.pow(1 + disc, y); if (payback == null && cum >= 0) payback = (y - 1) + (sav ? (cum - sav < 0 ? -(cum - sav) / sav : 0) : 0); }
+    proj.push({ y, year: baseYear + y, kwhB, kwhM, costB, costM, sav, cum, peakB: peakKva != null ? peakKva * f : null, peakM: peakKva != null ? (y ? Math.max(0, (peakKva - (pfc ? pfc.red : 0) - (pks ? pks.kva : 0)) * f) : peakKva) : null, co2B: kwhB != null ? kwhB * co2 / 1000 : null, co2M: kwhM != null ? kwhM * co2 / 1000 : null });
+  }
+  const C = { M, meta, has, cur, tariff, dr, tgt, N, rows, months, years, spanH, dtH, nMo, totKwh, totCost, totDem, energyCost, A, Ac, uE, unitAvg, pfAvg, pfMin, below, nPf: pfm.length, peak: pk, peakKva, peakKw, avgKw, lf, penAnn, trend, yoy, season, anomalies, prof, meas, effKwh, pv, pfc, pks, capex, saveYr, saveEnergy0, saveDemand0, savePen0, g, growthAuto, esc, disc, proj, npv, payback, co2, yld, baseYear };
+  C.notes = mtrNotes(C); C.findings = mtrFindings(C); C.infra = mtrInfra(C); return C;
+}
+const mtrM = (v, d = 0) => v == null || !isFinite(v) ? '–' : v.toLocaleString('en-GB', { minimumFractionDigits: d, maximumFractionDigits: d });
+function mtrNotes(C) {
+  const m = C.meta, o = [], d = m.derived, first = C.months[0], last = C.months[C.months.length - 1];
+  o.push(`${f0(m.nIn)} reading${m.nIn === 1 ? '' : 's'} read${m.agg ? ' and combined to ' + m.agg + ' values' : ''}, ${first.label} to ${last.label}${m.noTime ? ' (no dates in the file – months assumed from the first reading month)' : ''}; ${C.nMo} complete month${C.nMo === 1 ? '' : 's'}.`);
+  if (m.kind === 'cumulative') o.push(`The kWh column was treated as a cumulative meter register: each period is the difference between successive readings${m.rollovers ? `; ${m.rollovers} reading(s) went down (meter reset or rollover) and were skipped` : ''}.`);
+  if (m.prorated) o.push('Reading dates do not fall on month-ends, so each reading period was spread over the calendar months it covers in proportion to the days (a period of 35 days across two months is split by days).');
+  if (+C.M.mult !== 1 && +C.M.mult > 0) o.push(`All kWh, kW, kVA and kVAr values are multiplied by ${C.M.mult} (CT / VT ratio).`);
+  if (d.kwh) o.push(`${d.kwh} kWh value(s) were calculated from kW × interval.`); if (d.pf) o.push(`${d.pf} power-factor value(s) were derived from kW / kVA / kVAr – measured values are better.`);
+  if (d.kva) o.push(`${d.kva} kVA value(s) were derived from average kW ÷ power factor, so the peak demand is probably understated – add a maximum-demand column for a firm figure.`);
+  if (m.badDates) o.push(`${m.badDates} row(s) had a date that could not be read and were ignored.`);
+  if (C.months.some(x => x.partial)) o.push('Months with less than 90% of their days present are marked partial and left out of the trend.');
+  const gaps = C.months.length ? (C.months[C.months.length - 1].k - C.months[0].k + 1) - C.months.length : 0; if (gaps > 0) o.push(`${gaps} month(s) between the first and last reading have no data.`);
+  if (C.nMo < 12) o.push('Less than 12 months of data: seasonal swings are not captured, so annual figures and the projection are rougher. Aim for 24 months.');
+  else if (C.nMo < 24) o.push('Between 12 and 23 months: seasonality is estimated but the trend still contains it. 24 months or more removes the seasonal effect from the trend.');
+  if (!C.has.kwh) o.push('No energy (kWh) data, so consumption, cost and the savings modules are not shown. Add a kWh column to unlock them.');
+  if (!C.has.pf && !(C.has.kva && C.has.kw)) o.push('No power-factor data (and no kW with kVA to derive it). Add kVA and kVAr, or a power-factor column, to unlock the power-factor analysis.');
+  if (!C.has.cost && !C.has.unit) o.push(`No cost or unit-cost column: energy is priced at ${C.cur} ${C.tariff} per kWh${C.M.tariff === '' ? ' (the tariff on the Energy management page)' : ''}.`);
+  if (C.M.example) o.push('This is example data – upload your own readings to replace it.');
+  return o;
+}
+function mtrFindings(C) {
+  const o = [], c = C.cur, f = [], first = C.months[0], last = C.months[C.months.length - 1], T = C.trend, h = C.prof;
+  if (C.totKwh != null) o.push(['info', `Over ${C.months.length} month${C.months.length === 1 ? '' : 's'} (${first.label} – ${last.label}) the site used ${f0(C.totKwh)} kWh${C.totCost != null ? ` costing ${c} ${f0(C.totCost)}, an all-in average of ${c} ${C.unitAvg != null ? C.unitAvg.toFixed(3) : '–'} per kWh` : ''}. On an annual basis that is ${f0(C.A)} kWh${C.Ac != null ? ` and ${c} ${f0(C.Ac)}` : ''}.`]);
+  if (T.ok) o.push([Math.abs(T.pctYr) < 0.01 ? 'ok' : T.pctYr > 0.03 ? 'warn' : 'info', `Consumption is ${Math.abs(T.pctYr) < 0.01 ? 'broadly flat' : T.pctYr > 0 ? 'rising' : 'falling'} at about ${(T.pctYr * 100).toFixed(1)}% a year (fit R² ${T.r2.toFixed(2)}${T.deseason ? ', seasonal effect removed' : ''})${C.yoy != null ? `; the last 12 months were ${(C.yoy * 100).toFixed(1)}% ${C.yoy >= 0 ? 'higher' : 'lower'} than the 12 before` : ''}.`]);
+  else if (C.totKwh != null) o.push(['info', 'There are not yet six complete months, so no trend is claimed. The projection assumes 2% a year growth until more data is added.']);
+  if (C.season) o.push(['info', `Seasonality: ${MTR_MONN[C.season.hi]} is the heaviest month (${Math.round(C.season.idx[C.season.hi] * 100)}% of the monthly average) and ${MTR_MONN[C.season.lo]} the lightest (${Math.round(C.season.idx[C.season.lo] * 100)}%).`]);
+  if (C.pfAvg != null) { const bad = C.pfAvg < C.tgt; o.push([C.pfAvg < 0.85 ? 'bad' : bad ? 'warn' : 'ok', `Average power factor is ${C.pfAvg.toFixed(2)} against a ${C.tgt} target${bad ? ` – below target in ${C.below.length} of ${C.nPf} months` : ' – on target'}${C.pfMin ? `; lowest ${C.pfMin.pf.toFixed(2)} in ${C.pfMin.label}` : ''}.${bad && C.penAnn > 0 ? ` Estimated avoidable power-factor charge about ${c} ${f0(C.penAnn)} a year (assumes ${C.M.pfPen}% of the energy charge per 0.01 below target – set your tariff's rule in the settings).` : ''}`]); }
+  if (C.peakKva != null) o.push(['info', `Peak demand is ${f0(C.peakKva)} kVA${C.peak ? ' in ' + C.peak.label : ''}${C.peakKw ? ` (${f0(C.peakKw)} kW)` : ''}${C.lf != null ? `; load factor ${(C.lf * 100).toFixed(0)}%${C.lf < 0.4 ? ' – a spiky load, so capacity charges and plant are larger than the energy alone needs' : C.lf > 0.7 ? ' – a flat, well-used supply' : ''}` : ''}.`]);
+  if (h) o.push([h.baseShare > 0.6 ? 'warn' : 'info', `Daily profile: the load never falls below ${f0(h.base)} kW (${Math.round(h.baseShare * 100)}% of the average) and peaks at ${String(h.peakH).padStart(2, '0')}:00. ${h.baseShare > 0.6 ? 'A high out-of-hours base load usually means plant, lighting or IT left running – the quickest saving.' : 'The base load is a moderate share of the average.'}`]);
+  const unus = C.anomalies.filter(a => !a.pf); if (unus.length) o.push(['warn', `${unus.length} month${unus.length === 1 ? '' : 's'} stand out for consumption: ${unus.slice(0, 4).map(a => a.m.label).join(', ')}${unus.length > 4 ? '…' : ''}. See the monthly table.`]);
+  if (C.A != null && C.saveYr > 0) { const shr = C.Ac ? C.saveYr / C.Ac : null; o.push([shr != null && shr > 0.4 ? 'warn' : 'ok', `The selected modules could save about ${f0(C.effKwh + (C.pv ? C.pv.use : 0))} kWh (${((C.effKwh + (C.pv ? C.pv.use : 0)) / C.A * 100).toFixed(0)}%) and ${c} ${f0(C.saveYr)} in the first year${shr != null ? ` (${(shr * 100).toFixed(0)}% of the annual bill)` : ''} for an indicative investment of ${c} ${f0(C.capex)}${C.payback != null ? ` – payback in about ${C.payback.toFixed(1)} years` : ''}.${shr != null && shr > 0.4 ? ' That is a large share – treat it as the ceiling and confirm it with an energy audit and quotations.' : ''}`]); }
+  const L = C.proj[C.N]; if (L && L.costB != null) o.push(['info', `Looking ${C.N} years ahead (${L.year}), with demand growth of ${(C.g * 100).toFixed(1)}% and tariff escalation of ${(C.esc * 100).toFixed(1)}% a year, annual energy use reaches ${f0(L.kwhB)} kWh and the bill ${c} ${f0(L.costB)}${L.costM != null && C.capex > 0 ? `; with the selected measures ${c} ${f0(L.costM)}, a cumulative net saving of ${c} ${f0(L.cum)} over the period` : ''}.`]);
+  else if (L && L.peakB != null) o.push(['info', `At ${(C.g * 100).toFixed(1)}% a year growth, peak demand reaches ${f0(L.peakB)} kVA by ${L.year}.`]);
+  return o;
+}
+function mtrInfra(C) {
+  const o = [], c = C.cur, L = C.proj[C.N], pkN = L && L.peakB != null ? L.peakB : null, push = (ph, item, why, imp, pr) => o.push({ ph, item, why, imp, pr });
+  const P = ['1 · Design & sizing', '2 · Procure & build', '3 · Test & commission', '4 · Operate & optimise', '5 · Long term'];
+  if (pkN != null) { const need = pkN / 0.8, std = typeof nextStd === 'function' ? nextStd(TX, need) : null, y5 = C.proj[Math.min(5, C.N)].peakB; push(P[0], `Size the incoming supply for ${f0(pkN)} kVA (year ${C.N}), not only today's ${f0(C.peakKva)} kVA`, `Measured peak ${f0(C.peakKva)} kVA growing ${(C.g * 100).toFixed(1)}% a year; sized for 80% maximum loading${std ? ` the next standard transformer is ${f0(std)} kVA` : ''}.`, 'Avoids an early transformer and cable replacement; install for year 5 (' + f0(y5) + ' kVA) and leave plinth, ducts and busbar space for the rest.', 'High'); }
+  if (C.pfAvg != null && C.pfAvg < C.tgt) push(P[0], `Design automatic power-factor correction${C.pfc ? ` of about ${f0(C.pfc.bank)} kVAr in steps` : ''} at the main LV board`, `Average power factor ${C.pfAvg.toFixed(2)} is below the ${C.tgt} target in ${C.below.length} of ${C.nPf} months.`, C.pfc && C.pfc.save > 0 ? `About ${c} ${f0(C.pfc.save)} a year from lower kVA demand and avoided power-factor charges.` : 'Frees supply capacity and cuts losses; value depends on the tariff.', C.pfAvg < 0.88 ? 'High' : 'Medium');
+  push(P[0], 'Specify a metering and monitoring system with the electrical design', `${C.meta.derived.kva || C.meta.derived.pf ? 'Some figures here had to be derived because the meter does not record them. ' : ''}${C.dtH > 200 ? 'Monthly readings hide the daily profile, which is where most savings are found.' : 'Interval data is available – keep it.'}`, 'A class 0.5S / 1 power-quality meter at the incomer (kWh, kVA, kVAr, power factor, harmonics, 15-minute data) and sub-meters on each floor, tenant and major plant, connected by Modbus / M-Bus to the BMS.', C.dtH > 200 ? 'High' : 'Medium');
+  if (C.pv && C.pv.kwp > 0) push(P[0], `Make the building solar-ready for about ${f0(C.pv.kwp)} kWp`, `The modules table sizes PV at ${C.M.pvShare}% of annual use (about ${f0(C.pv.gen)} kWh a year).`, `Roof loading and orientation, an inverter room, an AC isolator and a spare breaker way cost little at build stage and avoid retrofit disruption; saving about ${c} ${f0(C.pv.save)} a year.`, 'Medium');
+  if (C.pks) push(P[0], 'Reserve space and a breaker way for a battery / load-control system', `Peak demand ${f0(C.peakKva)} kVA with load factor ${C.lf != null ? (C.lf * 100).toFixed(0) + '%' : 'unknown'}; trimming ${C.M.shed}% of the peak is worth about ${c} ${f0(C.pks.save)} a year at ${c} ${C.dr} per kVA per month.`, 'Capacity charge reduction without changing how the building is used.', 'Low');
+  if (C.A != null) push(P[0], 'Design for efficiency first: LED and controls, variable-speed pumps and fans, and a BMS with trending', `End-use split used: lighting ${pct(S.energy.shares.lighting)}, HVAC ${pct(S.energy.shares.hvac)}, pumps and fans ${pct(S.energy.shares.pumps)}.`, `The selected efficiency measures save about ${f0(C.effKwh)} kWh a year (${c} ${f0(C.effKwh * C.uE)}).`, 'High');
+  push(P[1], 'Procure low-loss transformers, high-efficiency motors (IE3 or better) and LED drivers with power factor above 0.9', 'Equipment efficiency is fixed at purchase; losses are paid for every year of the building\'s life.', 'Lower no-load and load losses, less reactive demand and less harmonic distortion.', 'Medium');
+  push(P[1], 'Install and label every meter with its CT ratio and record the multiplier', `This analysis multiplies the readings by ${C.M.mult}; a wrong multiplier makes every figure wrong by the same factor.`, 'Trustworthy baselines and tenant billing.', 'Medium');
+  if (C.pfAvg != null && C.pfAvg < C.tgt) push(P[1], 'Use detuned (reactor) capacitor banks where variable-speed drives or LED lighting make up a large share of the load', 'Plain capacitors can resonate with harmonics from drives and electronic lighting.', 'Prevents capacitor failure and nuisance tripping.', 'Medium');
+  push(P[2], 'Commission the meters and record the starting baseline', `This dataset (${C.months[0].label} – ${C.months[C.months.length - 1].label}) becomes the baseline against which improvements are proven.`, 'A defensible measurement-and-verification baseline.', 'Medium');
+  if (C.pfc) push(P[2], 'Test the power-factor controller across the load range and confirm step operation', 'A bank that hunts or is mis-set can leave the power factor leading at low load.', `Delivers the ${c} ${f0(C.pfc.save)} a year assumed above.`, 'Medium');
+  push(P[2], 'Set BMS schedules, set-points and out-of-hours shutdown at handover', C.prof ? `Out-of-hours base load is ${Math.round(C.prof.baseShare * 100)}% of the average load.` : 'Schedules are the cheapest saving and are often left at default.', 'Locks in the efficiency gains from day one.', 'Medium');
+  push(P[3], 'Review the meter data monthly against this baseline and investigate flagged months', C.anomalies.length ? `${C.anomalies.length} unusual month(s) were found already: ${C.anomalies.slice(0, 3).map(a => a.m.label).join(', ')}.` : 'No unusual months so far – keep it that way with a monthly check.', 'Catches faults and waste early; typical monitoring-and-targeting saving is 5% of energy use.', 'Medium');
+  push(P[3], 'Review the tariff and capacity agreement with the utility every year', `Current all-in cost ${C.unitAvg != null ? c + ' ' + C.unitAvg.toFixed(3) + ' per kWh' : 'is not known'}; maximum demand ${f0(C.peakKva)} kVA.`, 'Contracted capacity and tariff band often drift away from actual use.', 'Low');
+  if (C.pfc) push(P[3], 'Inspect capacitor banks and contactors each year', 'Capacitors lose capacity with age and heat.', 'Keeps the power-factor saving.', 'Low');
+  const tx = (typeof R !== 'undefined' && R && R.txKva) || 0, hit = C.proj.find(r => r.peakB != null && tx && r.peakB > tx * 0.8);
+  if (tx && !S.project.example) push(P[4], hit ? `Plan transformer capacity: projected demand passes 80% of the ${f0(tx)} kVA design rating in ${hit.year}` : `Transformer rating ${f0(tx)} kVA covers the projected demand to year ${C.N}`, `Projected peak ${f0(pkN)} kVA by ${L.year}; design maximum demand in this project ${f0(R.md)} kVA.`, hit ? 'Start the capacity study and utility application about three years earlier.' : 'No supply upgrade is indicated within the period.', hit ? 'High' : 'Low');
+  else if (pkN != null) push(P[4], `Check the supply against ${f0(pkN)} kVA in ${L.year}`, 'Transformers, cables and busbars should carry the projected demand at no more than 80% loading.', 'Avoids a forced upgrade.', 'Medium');
+  push(P[4], 'Re-run this analysis every year and update the growth rate', 'The projection is only as good as its assumptions; each new year of data tightens the trend.', 'Keeps the long-term plan honest.', 'Low');
+  push(P[4], 'Plan for equipment life: LED drivers and capacitor banks at 7–10 years, variable-speed drives at 10–15, batteries at 10–15', 'Replacement years should be in the capital forecast, not a surprise.', 'Smooths the capital plan (see Assets & maintenance).', 'Low');
+  if (L && L.costB != null && C.esc > 0) push(P[4], `Protect against tariff escalation: the bill rises ${((Math.pow(1 + C.esc, C.N) - 1) * 100).toFixed(0)}% from price alone over ${C.N} years`, `At ${(C.esc * 100).toFixed(1)}% a year escalation.`, 'Savings measures and on-site generation become more valuable each year.', 'Low');
+  return o.map(x => ({ ...x, order: P.indexOf(x.ph) }));
+}
+
+/* --- charts (inline SVG; the same builder draws the dashboard and the PowerPoint pictures) --- */
+function mtrTicks(lo, hi, n = 5) { const span = hi - lo || 1, raw = span / n, p = Math.pow(10, Math.floor(Math.log10(raw))), fr = raw / p, st = (fr <= 1 ? 1 : fr <= 2 ? 2 : fr <= 2.5 ? 2.5 : fr <= 5 ? 5 : 10) * p, a = Math.floor(lo / st + 1e-9) * st, t = []; for (let i = 0; i < 40; i++) { const v = +(a + i * st).toFixed(10); t.push(v); if (v >= hi - 1e-9) break; } return t; }
+const mtrK = v => { const a = Math.abs(v); return a >= 1e6 ? (v / 1e6).toFixed(1).replace(/\.0$/, '') + 'M' : a >= 1e3 ? (v / 1e3).toFixed(1).replace(/\.0$/, '') + 'k' : String(+v.toFixed(2)); };
+function mtrChart(o) {
+  const w = o.w || 900, h = o.h || 340, fs = o.fs || 12, ex = !!o.ex, tc = ex ? '#1b2220' : 'currentColor', gc = ex ? '#c9d0cb' : 'currentColor', go = ex ? 1 : 0.18;
+  const bars = o.bars || [], lines = o.lines || [], lab = o.labels, nX = lab.length, rl = lines.filter(l => l.r), hasR = rl.length > 0;
+  const ml = Math.round(fs * 5.2), mr = hasR ? Math.round(fs * 5.4) : 16, mt = Math.round(fs * 3.2), mb = Math.round(fs * 3.2), pw = w - ml - mr, ph = h - mt - mb;
+  const lv = [...bars.flatMap(b => b.v), ...lines.filter(l => !l.r).flatMap(l => l.v)].filter(v => v != null && isFinite(v));
+  let lo = Math.min(0, ...lv), hi = Math.max(0, ...lv); if (!(hi > lo)) hi = lo + 1;
+  const tk = mtrTicks(lo, hi), y0 = tk[0], y1 = tk[tk.length - 1], Y = v => mt + ph - (v - y0) / (y1 - y0) * ph;
+  let rt = [], R0 = 0, R1 = 1;
+  if (hasR) { const rv = rl.flatMap(l => l.v).filter(v => v != null && isFinite(v)); R0 = o.rMin != null ? Math.min(o.rMin, ...rv) : Math.min(...rv); R1 = o.rMax != null ? Math.max(o.rMax, ...rv) : Math.max(...rv); if (!(R1 > R0)) R1 = R0 + 1; rt = mtrTicks(R0, R1, 4); R0 = rt[0]; R1 = rt[rt.length - 1]; }
+  const YR = v => mt + ph - (v - R0) / (R1 - R0) * ph, slot = pw / nX, cx = i => ml + slot * (i + 0.5); let s = '';
+  tk.forEach(v => { const y = Y(v); s += `<line x1="${ml}" x2="${w - mr}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" stroke="${gc}" stroke-opacity="${v === 0 ? Math.min(1, go * 2.5) : go}"/><text x="${ml - 6}" y="${(y + fs * 0.35).toFixed(1)}" text-anchor="end" fill="${tc}" font-size="${fs}">${mtrK(v)}</text>`; });
+  rt.forEach(v => { s += `<text x="${w - mr + 6}" y="${(YR(v) + fs * 0.35).toFixed(1)}" fill="${tc}" font-size="${fs}">${+v.toFixed(2)}</text>`; });
+  const every = Math.max(1, Math.ceil(nX / Math.max(2, Math.floor(pw / (fs * 5.2)))));
+  lab.forEach((l, i) => { if (i % every === 0) s += `<text x="${cx(i).toFixed(1)}" y="${(h - mb + fs * 1.45).toFixed(1)}" text-anchor="middle" fill="${tc}" font-size="${fs}">${esc(l)}</text>`; });
+  const gw = slot * 0.8, bw = gw / Math.max(1, bars.length);
+  bars.forEach((b, j) => b.v.forEach((v, i) => { if (v == null || !isFinite(v)) return; const x = cx(i) - gw / 2 + j * bw, ya = Y(v), yb = Y(0); s += `<rect x="${x.toFixed(1)}" y="${Math.min(ya, yb).toFixed(1)}" width="${Math.max(1, bw - 1).toFixed(1)}" height="${Math.max(0.5, Math.abs(ya - yb)).toFixed(1)}" fill="${v < 0 && b.neg ? b.neg : b.c}" rx="1.5"><title>${esc(lab[i])} – ${esc(b.n)}: ${mtrK(v)}</title></rect>`; }));
+  lines.forEach(l => {
+    const F = l.r ? YR : Y; let d = '', pen = false;
+    l.v.forEach((v, i) => { if (v == null || !isFinite(v)) { pen = false; return; } d += (pen ? 'L' : 'M') + cx(i).toFixed(1) + ' ' + F(v).toFixed(1); pen = true; });
+    if (d) s += `<path d="${d}" fill="none" stroke="${l.c}" stroke-width="${l.w || 2.5}"${l.dash ? ` stroke-dasharray="${l.dash}"` : ''} stroke-linejoin="round" stroke-linecap="round"/>`;
+    if (l.pts && nX <= 40) l.v.forEach((v, i) => { if (v != null && isFinite(v)) s += `<circle cx="${cx(i).toFixed(1)}" cy="${F(v).toFixed(1)}" r="3" fill="${l.c}"><title>${esc(lab[i])} – ${esc(l.n)}: ${+(+v).toFixed(3)}</title></circle>`; });
+  });
+  let lx = ml; [...bars.map(b => ({ n: b.n, c: b.c, bar: true })), ...lines.map(l => ({ n: l.n, c: l.c, dash: l.dash }))].forEach(it => {
+    s += it.bar ? `<rect x="${lx}" y="${(mt - fs * 2.2).toFixed(1)}" width="${fs}" height="${fs}" fill="${it.c}" rx="2"/>` : `<line x1="${lx}" x2="${(lx + fs * 1.5).toFixed(1)}" y1="${(mt - fs * 1.7).toFixed(1)}" y2="${(mt - fs * 1.7).toFixed(1)}" stroke="${it.c}" stroke-width="3"${it.dash ? ` stroke-dasharray="${it.dash}"` : ''}/>`;
+    const off = it.bar ? fs * 1.35 : fs * 1.9; s += `<text x="${(lx + off).toFixed(1)}" y="${(mt - fs * 1.1).toFixed(1)}" fill="${tc}" font-size="${fs}">${esc(it.n)}</text>`; lx += off + it.n.length * fs * 0.55 + fs * 1.3;
+  });
+  if (o.yT) s += `<text transform="translate(${(fs * 0.9).toFixed(1)} ${(mt + ph / 2).toFixed(1)}) rotate(-90)" text-anchor="middle" fill="${tc}" font-size="${fs}" opacity=".75">${esc(o.yT)}</text>`;
+  if (o.rT && hasR) s += `<text transform="translate(${(w - fs * 1.0).toFixed(1)} ${(mt + ph / 2).toFixed(1)}) rotate(90)" text-anchor="middle" fill="${tc}" font-size="${fs}" opacity=".75">${esc(o.rT)}</text>`;
+  const aria = esc(o.title || 'Chart');
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" ${ex ? `width="${w * 2}" height="${h * 2}"` : 'style="width:100%;height:auto;display:block"'} role="img" aria-label="${aria}" font-family="${ex ? 'Calibri,Arial,sans-serif' : 'system-ui,sans-serif'}">${ex ? `<rect width="${w}" height="${h}" fill="#fff"/>` : ''}<title>${aria}</title>${s}</svg>`;
+}
+function mtrChartSet(C, ex) {
+  const mo = C.months, lab = mo.map(m => m.label), W = ex ? 760 : 900, H = ex ? 380 : 340, fs = ex ? 15 : 12, out = [], c = C.cur, base = { w: W, h: H, fs, ex };
+  const add = (id, title, cap, o) => out.push({ id, title, cap, w: W, h: H, svg: mtrChart({ ...base, ...o, title }) });
+  const yl = C.proj.map(p => p.y === 0 ? 'Now' : String(p.year)), useM = C.capex > 0 && C.saveYr > 0;
+  if (C.has.kwh) { const fit = C.trend.ok ? new Map(C.trend.keys.map((k, i) => [k, C.trend.fit[i]])) : new Map(); add('hist', 'Monthly energy consumption and trend', 'Bars are metered kWh each month; the dashed line is the fitted trend' + (C.trend.ok ? ` (${(C.trend.pctYr * 100).toFixed(1)}% a year).` : ' (shown once there are six complete months).'), { labels: lab, yT: 'kWh', bars: [{ n: 'Energy (kWh)', c: '#4f8fcf', v: mo.map(m => m.kwh) }], lines: C.trend.ok ? [{ n: 'Trend', c: '#b9471a', dash: '7 4', v: mo.map(m => fit.has(m.k) ? fit.get(m.k) : null) }] : [] }); }
+  if (C.has.kva || C.has.pf) add('dem', 'Peak demand and power factor by month', 'Bars are the highest kVA in the month; the green line is the power factor (right axis) against its target.', { labels: lab, yT: C.has.kva ? 'kVA' : '', rT: 'Power factor', rMin: 0.6, rMax: 1, bars: C.has.kva ? [{ n: 'Peak demand (kVA)', c: '#8e63c4', v: mo.map(m => m.kva) }] : [], lines: C.has.pf ? [{ n: 'Power factor', c: '#2c7a4b', r: true, pts: true, v: mo.map(m => m.pf) }, { n: 'Target ' + C.tgt, c: '#2c7a4b', dash: '3 4', r: true, w: 1.5, v: mo.map(() => C.tgt) }] : [] });
+  if (C.prof) add('prof', 'Average load by hour of the day', 'Average kW for each hour across the whole period. The lowest hour is the base load that runs all day and night.', { labels: C.prof.v.map((_, i) => String(i).padStart(2, '0')), yT: 'kW', bars: [{ n: 'Average load (kW)', c: '#4f8fcf', v: C.prof.v }], lines: [{ n: 'Daily average', c: '#b9471a', dash: '6 4', v: C.prof.v.map(() => C.prof.mean) }] });
+  if (C.has.kwh) add('pkwh', `Projected energy use over ${C.N} years`, `Annual kWh at ${(C.g * 100).toFixed(1)}% a year demand growth${useM ? ', with and without the selected measures' : ''}.`, { labels: yl, yT: 'kWh per year', bars: [{ n: 'Business as usual', c: '#b0281f', v: C.proj.map(p => p.kwhB) }, ...(useM ? [{ n: 'With measures', c: '#2c7a4b', v: C.proj.map(p => p.kwhM) }] : [])] });
+  if (C.proj[0].costB != null) add('pcost', `Projected annual energy cost over ${C.N} years`, `${c} per year at ${(C.g * 100).toFixed(1)}% demand growth and ${(C.esc * 100).toFixed(1)}% tariff escalation a year.`, { labels: yl, yT: c + ' per year', bars: [{ n: 'Business as usual', c: '#b0281f', v: C.proj.map(p => p.costB) }, ...(useM ? [{ n: 'With measures', c: '#2c7a4b', v: C.proj.map(p => p.costM) }] : [])] });
+  if (useM) add('cum', 'Cumulative net saving after investment', `Starts at minus the ${c} ${f0(C.capex)} investment and turns positive at payback${C.payback != null ? ` (about ${C.payback.toFixed(1)} years)` : ' (beyond the period shown)'}.`, { labels: yl, yT: c, bars: [{ n: 'Cumulative net saving', c: '#2c7a4b', neg: '#b0281f', v: C.proj.map(p => p.cum) }] });
+  if (C.has.kva) { const tx = (R && R.txKva) || 0, show = tx && !S.project.example; add('pkva', `Projected peak demand over ${C.N} years`, 'Highest kVA each year if demand keeps growing' + (show ? '; the dashed line is 80% of the transformer rating in the Supply & equipment stage.' : '.'), { labels: yl, yT: 'kVA', bars: [{ n: 'Peak demand (kVA)', c: '#8e63c4', v: C.proj.map(p => p.peakB) }], lines: [...(useM && (C.pfc || C.pks) ? [{ n: 'With measures', c: '#2c7a4b', pts: true, v: C.proj.map(p => p.peakM) }] : []), ...(show ? [{ n: '80% of transformer', c: '#b0281f', dash: '6 4', v: C.proj.map(() => tx * 0.8) }] : [])] }); }
+  return out;
+}
+async function mtrPng(svg, w, h) {
+  const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml;charset=utf-8' }));
+  try { const img = new Image(); await new Promise((ok, no) => { img.onload = ok; img.onerror = () => no(new Error('chart could not be drawn')); img.src = url; }); const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); g.drawImage(img, 0, 0, w, h); const b = await new Promise(r => c.toBlob(r, 'image/png')); return new Uint8Array(await b.arrayBuffer()); }
+  finally { URL.revokeObjectURL(url); }
+}
+
+/* --- the page --- */
+function mtrMapPanel() {
+  const M = S.meter, pend = MTR_PEND, heads = pend ? pend.det.heads : (M.meta ? M.meta.heads : null), cols = pend ? pend.det.cols : (M.meta ? M.meta.cols : null); if (!heads || !cols) return '';
+  const L = [['time', 'Date / time'], ['kwh', 'Energy kWh (or meter reading)'], ['kw', 'Demand kW'], ['kva', 'Demand kVA'], ['kvar', 'Reactive kVAr'], ['pf', 'Power factor'], ['unit', 'Unit cost per kWh'], ['cost', 'Cost / bill']];
+  const kind = M.meta ? M.meta.kind : 'interval';
+  return `<h3>Columns used</h3><p class="note">Each column was matched by its heading. Every column is optional apart from one of kWh, kW, kVA or power factor – leave the rest as “not in file”.${pend ? '' : ' To change them after reopening the project, choose the file again.'}</p>
+  <div class="grid">${L.map(([k, t]) => `<div class="field"><label for="mtrMap_${k}">${t}</label><select id="mtrMap_${k}" data-mtrmap="${k}"${pend ? '' : ' disabled'}><option value="">not in file</option>${heads.map((h, i) => `<option value="${i}"${cols[k] === i ? ' selected' : ''}>${esc(h || 'Column ' + (i + 1))}</option>`).join('')}</select></div>`).join('')}
+  <div class="field"><label for="mtrKind">Energy readings are</label><select id="mtrKind"${pend ? '' : ' disabled'}><option value="auto">detect from the heading</option><option value="interval"${M.kind === 'interval' ? ' selected' : ''}>consumption for each period</option><option value="cumulative"${M.kind === 'cumulative' ? ' selected' : ''}>a cumulative meter register (differenced)</option></select><span class="hint">Now treated as: ${kind === 'cumulative' ? 'cumulative register' : 'period consumption'}</span></div></div>
+  ${pend ? `<div class="row" style="margin-top:8px"><button class="btn" data-act="mtr-remap">Re-analyse with these columns</button>${pend.sheets.length > 1 ? `<label class="row" style="gap:6px">Sheet <select id="mtrSheet">${pend.sheets.map((s, i) => `<option value="${i}"${i === pend.si ? ' selected' : ''}>${esc(s.name)}</option>`).join('')}</select></label>` : ''}</div>` : ''}`;
+}
+V.meter = () => {
+  const M = S.meter, C = mtrCalc(), cur = esc(S.energy.currency || '');
+  const top = `<label class="btn primary" style="cursor:pointer">Upload readings<input type="file" id="mtrIn" accept=".xlsx,.xlsm,.csv,.tsv,.txt" hidden></label><button class="btn" data-act="mtr-example">Load example data</button>${C ? '<button class="btn" data-act="dl-mtr-pptx">PowerPoint summary</button><button class="btn" data-act="dl-mtr-xlsx">Excel workbook</button>' : ''}`;
+  const intake = `<div class="callout"><b>Start with whatever you have.</b> Upload an Excel (.xlsx) or CSV file of meter readings – a date column plus any of kWh, kW, kVA, kVAr, power factor and unit cost. You do not need every column or every component of the building: the analysis uses what is there and says what each missing column would add. Cumulative meter registers are handled too. Nothing leaves your browser.</div>
+  <div class="split" style="margin-top:12px"><div><h3>Upload or paste</h3><p class="note">${M.file ? `Loaded: <b>${esc(M.file)}</b>${M.example ? ' (example)' : ''}. ` : ''}Choose a file above, or paste rows copied from Excel here:</p><textarea id="mtrPaste" rows="5" style="width:100%;font-family:var(--f-mono);font-size:12px" placeholder="Date&#9;kWh&#9;kVA&#9;kVAr&#9;Power factor&#10;2025-01-31&#9;81250&#9;410&#9;250&#9;0.85"></textarea><div class="row" style="margin-top:6px"><button class="btn" data-act="mtr-paste">Analyse pasted rows</button><button class="btn ghost" data-act="mtr-template">Download an Excel template</button>${M.rows.length ? '<button class="btn ghost" data-act="mtr-clear">Clear data</button>' : ''}</div></div>
+  <div><h3>What each column unlocks</h3><div class="tbl-wrap"><table><thead><tr><th>Column</th><th>Adds</th></tr></thead><tbody><tr><td>Date</td><td>Monthly trend, seasonality, projection</td></tr><tr><td>kWh</td><td>Consumption, cost, savings, projection</td></tr><tr><td>kVA or kW</td><td>Peak demand, load factor, supply sizing</td></tr><tr><td>kVAr or power factor</td><td>Power-factor cost and correction size</td></tr><tr><td>Unit cost or bill</td><td>Your own price instead of the default tariff</td></tr></tbody></table></div></div></div>${mtrMapPanel()}`;
+  const settings = `<h3>Assumptions and settings</h3><p class="note">Defaults are indicative – replace them with your tariff and quotes. Blank fields use the Energy management page or the trend measured from the data.</p><div class="grid">${fld('Meter multiplier (CT × VT ratio)', inp('meter.mult', M.mult, 'number'), 'Multiplies every kWh, kW, kVA and kVAr reading')}${fld(`Unit cost per kWh (${cur})`, inp('meter.tariff', M.tariff, 'number', `placeholder="${esc(S.energy.tariff)}"`), 'Used where the file has no unit cost')}${fld(`Capacity charge per kVA per month (${cur})`, inp('meter.demandRate', M.demandRate, 'number', `placeholder="${esc(S.energy.demand)}"`), 'Values peak-demand and power-factor savings')}${fld('Target power factor', inp('meter.pfTarget', M.pfTarget, 'number'))}${fld('Power-factor charge, % of energy per 0.01 below target', inp('meter.pfPen', M.pfPen, 'number'), 'Set to your utility’s rule; 0 if none')}${fld('First reading month (only if the file has no dates)', inp('meter.start', M.start, 'month'))}${fld('Projection horizon', sel('meter.years', [5, 10, 15, 20, 25, 30], M.years, x => x + ' years'))}${fld('Demand growth % a year', inp('meter.growth', M.growth, 'number', `placeholder="${C ? (C.growthAuto * 100).toFixed(1) + ' (from the trend)' : 'from the trend'}"`), 'Blank = measured trend, limited to −5…+8%')}${fld('Tariff escalation % a year', inp('meter.esc', M.esc, 'number'))}${fld('Discount rate % (for NPV)', inp('meter.disc', M.disc, 'number'))}${fld(`Solar PV cost per kWp (${cur})`, inp('meter.pvCapex', M.pvCapex, 'number'))}${fld('PV share of annual energy %', inp('meter.pvShare', M.pvShare, 'number'))}${fld(`Capacitor bank cost per kVAr (${cur})`, inp('meter.bankCapex', M.bankCapex, 'number'))}${fld(`Load control / battery cost per kW (${cur})`, inp('meter.bessCapex', M.bessCapex, 'number'))}${fld('Peak shaving target % of peak kVA', inp('meter.shed', M.shed, 'number'))}</div>`;
+  if (!C) return `<section class="sheet">${head('Energy · metered data', 'Meter analysis', 'Upload raw meter readings and get total energy, cost, power factor, the savings available, infrastructure advice from the start of the build, and a long-term projection – with a dashboard and a PowerPoint summary.', top)}${intake}${settings}</section>`;
+  const T = C.trend, kp = (a, b, c, st) => `<div class="kpi"><span>${a}</span><b>${b}</b><small>${c}</small></div>`;
+  const kpis = [
+    ['Total energy', C.totKwh != null ? `${f0(C.totKwh)} kWh` : '–', `${C.months.length} months · ${f0(C.A)} kWh a year`], ['Total cost', C.totCost != null ? `${cur} ${f0(C.totCost)}` : '–', C.Ac != null ? `${cur} ${f0(C.Ac)} a year` : 'no energy data'],
+    ['Average unit cost', C.unitAvg != null ? `${cur} ${C.unitAvg.toFixed(3)}` : '–', 'per kWh, all-in'], ['Average power factor', C.pfAvg != null ? C.pfAvg.toFixed(2) : '–', C.pfAvg != null ? (C.pfAvg < C.tgt ? `below ${C.tgt} in ${C.below.length} of ${C.nPf} months` : `meets ${C.tgt}`) : 'add kVA/kVAr or PF'],
+    ['Peak demand', C.peakKva != null ? `${f0(C.peakKva)} kVA` : '–', C.peak ? C.peak.label : 'add a kVA column'], ['Load factor', C.lf != null ? `${(C.lf * 100).toFixed(0)}%` : '–', 'average ÷ peak kW'],
+    ['Consumption trend', T.ok ? `${T.pctYr >= 0 ? '+' : ''}${(T.pctYr * 100).toFixed(1)}% / yr` : '–', T.ok ? `R² ${T.r2.toFixed(2)}` : 'needs 6+ months'], ['Savings available', C.A != null ? `${cur} ${f0(C.saveYr)} / yr` : '–', C.A != null ? `payback ${C.payback != null ? C.payback.toFixed(1) + ' yrs' : '—'}` : ''],
+  ].map(([a, b, c]) => kp(a, b, c)).join('');
+  const sevCls = { ok: 'ok', warn: 'warn', bad: 'bad', info: 'na' }, sevTxt = { ok: 'Good', warn: 'Attention', bad: 'Action', info: 'Finding' };
+  const find = `<div class="tbl-wrap"><table><tbody>${C.findings.map(([s, t]) => `<tr><td style="width:96px">${pill(sevCls[s], sevTxt[s])}</td><td>${esc(t)}</td></tr>`).join('')}</tbody></table></div>`;
+  const charts = mtrChartSet(C, false), fig = ch => `<figure class="mtr-fig"><b>${esc(ch.title)}</b>${ch.svg}<figcaption>${esc(ch.cap)}</figcaption></figure>`;
+  const mh = ['Month', ...(C.has.kwh ? ['kWh', 'vs prior'] : []), ...(C.months.some(m => m.cost != null) ? [`Cost ${cur}`, 'Unit cost'] : []), ...(C.has.kva ? ['Peak kVA'] : []), ...(C.has.pf ? ['Power factor'] : []), 'Notes'];
+  const mrow = m => { const fl = [m.partial ? 'partial month' : '', ...C.anomalies.filter(a => a.m === m).map(a => a.why)].filter(Boolean); return `<tr><td>${m.label}</td>${C.has.kwh ? `<td class="n">${f0(m.kwh)}</td><td class="n">${m.mom != null ? (m.mom > 0 ? '+' : '') + (m.mom * 100).toFixed(1) + '%' : '–'}</td>` : ''}${mh.includes('Unit cost') ? `<td class="n">${f0(m.cost)}</td><td class="n">${m.unitAvg != null ? m.unitAvg.toFixed(3) : '–'}</td>` : ''}${C.has.kva ? `<td class="n">${f0(m.kva)}</td>` : ''}${C.has.pf ? `<td class="n">${m.pf != null ? m.pf.toFixed(2) : '–'}</td>` : ''}<td>${fl.map(esc).join('; ')}</td></tr>`; };
+  const mod = (k, label, on, kwh, save, capex, pb, note) => `<tr><td><label class="row" style="gap:8px"><input type="checkbox" style="width:auto" id="mtr_m_${k}" data-p="meter.m.${k}" ${on ? 'checked' : ''}> ${label}</label>${note ? `<div class="note">${esc(note)}</div>` : ''}</td><td class="n">${kwh != null ? f0(kwh) : '–'}</td><td class="n">${save != null ? f0(save) : '–'}</td><td class="n">${capex != null ? f0(capex) : '–'}</td><td class="n">${pb != null && isFinite(pb) ? pb.toFixed(1) : '–'}</td></tr>`;
+  const mods = C.A == null ? '<p class="note">Add a kWh column to value the savings modules.</p>' : `<div class="tbl-wrap"><table><thead><tr><th>Module</th><th>kWh saved / yr</th><th>${cur} saved / yr</th><th>Investment ${cur}</th><th>Payback yrs</th></tr></thead><tbody>
+    ${C.meas.map(x => mod(x.k, x.l, x.on, x.kwh, x.save, x.capex, x.pb, '')).join('')}
+    ${mod('pv', `Solar PV${C.pv ? ` – ${f0(C.pv.kwp)} kWp` : ''}`, C.M.m.pv, C.pv ? C.pv.use : null, C.pv ? C.pv.save : null, C.pv ? C.pv.capex : null, C.pv && C.pv.save ? C.pv.capex / C.pv.save : null, `${C.M.pvShare}% of annual use at ${f0(C.yld)} kWh per kWp a year`)}
+    ${mod('pfc', `Power-factor correction${C.pfc ? ` – ${f0(C.pfc.bank)} kVAr` : ''}`, C.M.m.pfc, null, C.pfc ? C.pfc.save : null, C.pfc ? C.pfc.capex : null, C.pfc && C.pfc.save ? C.pfc.capex / C.pfc.save : null, C.pfc ? `Cuts demand by about ${f0(C.pfc.red)} kVA and avoids power-factor charges` : (C.pfAvg != null && C.pfAvg >= C.tgt ? 'Power factor already meets the target' : 'Needs power-factor data'))}
+    ${mod('peak', `Peak shaving / load control${C.pks ? ` – ${f0(C.pks.kva)} kVA` : ''}`, C.M.m.peak, null, C.pks ? C.pks.save : null, C.pks ? C.pks.capex : null, C.pks && C.pks.save ? C.pks.capex / C.pks.save : null, C.dr > 0 ? `Trims ${C.M.shed}% of the peak at ${cur} ${C.dr} per kVA a month` : 'Enter a capacity charge to value this')}
+    <tr class="t"><td><b>Selected modules, first year</b><div class="note">Efficiency measures overlap, so the combined saving is less than the sum of the rows.</div></td><td class="n"><b>${f0(C.effKwh + (C.pv ? C.pv.use : 0))}</b></td><td class="n"><b>${f0(C.saveYr)}</b></td><td class="n"><b>${f0(C.capex)}</b></td><td class="n"><b>${C.saveYr ? (C.capex / C.saveYr).toFixed(1) : '–'}</b></td></tr></tbody></table></div><p class="note">Investment for the efficiency measures uses typical simple paybacks; PV, capacitor and battery costs come from the settings above. Replace them with quotations.</p>`;
+  const L = C.proj[C.N], ph = ['Now', ...C.proj.slice(1).map(p => p.year)];
+  const proj = `<div class="kpis" style="margin-bottom:10px">${[['Growth assumed', `${(C.g * 100).toFixed(1)}% / yr`, C.M.growth === '' ? (T.ok ? 'from the measured trend' : 'assumed – little data') : 'your setting'], ['Tariff escalation', `${(C.esc * 100).toFixed(1)}% / yr`, ''], [`Energy in ${L.year}`, L.kwhB != null ? `${f0(L.kwhB)} kWh` : '–', 'business as usual'], [`Cost in ${L.year}`, L.costB != null ? `${cur} ${f0(L.costB)}` : '–', L.costM != null && C.capex > 0 ? `${cur} ${f0(L.costM)} with measures` : ''], ['Net present value', C.capex > 0 ? `${cur} ${f0(C.npv)}` : '–', `at ${(C.disc * 100).toFixed(1)}% discount`], ['Payback', C.payback != null ? `${C.payback.toFixed(1)} yrs` : '–', C.capex > 0 ? `${cur} ${f0(C.capex)} invested` : 'select modules']].map(([a, b, c]) => kp(a, b, c)).join('')}</div>
+    <div class="tbl-wrap"><table><thead><tr><th>Year</th>${C.has.kva ? '<th>Peak kVA</th>' : ''}${C.has.kwh ? `<th>kWh (as is)</th><th>kWh (measures)</th><th>Cost (as is) ${cur}</th><th>Cost (measures) ${cur}</th><th>Saving ${cur}</th><th>Cumulative net ${cur}</th><th>tCO₂ (as is)</th><th>tCO₂ (measures)</th>` : ''}</tr></thead><tbody>${C.proj.map((p, i) => `<tr><td>${ph[i]}${i ? '' : ' (metered)'}</td>${C.has.kva ? `<td class="n">${f0(p.peakB)}</td>` : ''}${C.has.kwh ? `<td class="n">${f0(p.kwhB)}</td><td class="n">${f0(p.kwhM)}</td><td class="n">${f0(p.costB)}</td><td class="n">${f0(p.costM)}</td><td class="n">${i ? f0(p.sav) : '–'}</td><td class="n">${f0(p.cum)}</td><td class="n">${f1(p.co2B)}</td><td class="n">${f1(p.co2M)}</td>` : ''}</tr>`).join('')}</tbody></table></div><p class="note">Year 0 is the metered annual figure; the investment is made at the start. PV output degrades 0.5% a year. Grid carbon factor ${C.co2} kgCO₂e/kWh is held constant. Projections are scenarios, not forecasts.</p>`;
+  const phs = [...new Set(C.infra.map(x => x.ph))].sort(), infra = `<div class="tbl-wrap"><table><thead><tr><th>Stage of the project</th><th>Recommendation</th><th>Why – from your data</th><th>Benefit</th><th>Priority</th></tr></thead><tbody>${C.infra.slice().sort((a, b) => a.order - b.order).map(x => `<tr><td>${esc(x.ph)}</td><td>${esc(x.item)}</td><td>${esc(x.why)}</td><td>${esc(x.imp)}</td><td>${pill(x.pr === 'High' ? 'bad' : x.pr === 'Medium' ? 'warn' : 'na', x.pr)}</td></tr>`).join('')}</tbody></table></div>`;
+  const dc = [['kWh', C.has.kwh], ['kW', C.has.kw], ['kVA', C.has.kva], ['kVAr', C.has.kvar], ['Power factor', C.has.pf], ['Unit cost', C.has.unit], ['Bill / cost', C.has.cost]].map(([k, v]) => `${pill(v ? 'ok' : 'na', k)}${C.meta.prov && v && !C.meta.prov[k.toLowerCase().replace('power factor', 'pf').replace('unit cost', 'unit').replace('bill / cost', 'cost')] ? ' <span class="note">derived</span>' : ''}`).join(' ');
+  return `<section class="sheet">${head('Energy · metered data', 'Meter analysis', `Consumption, cost, power factor, savings, infrastructure advice and a ${C.N}-year projection from <b>${esc(C.M.file || 'your readings')}</b>${C.M.example ? ' (example data)' : ''}.`, top)}
+  <details class="mtr-in"><summary><b>Data and settings</b> – upload, columns, tariff and projection assumptions</summary>${intake}${settings}</details>
+  <p class="note" style="margin-top:8px">Data present: ${dc}</p>
+  <h3>Key figures</h3><div class="kpis">${kpis}</div>
+  <h3>What the data says</h3>${find}
+  <h3>Consumption over the period</h3><div class="mtr-grid">${charts.filter(c => ['hist', 'dem', 'prof'].includes(c.id)).map(fig).join('')}</div>
+  <h3>Month by month</h3><div class="tbl-wrap"><table><thead><tr>${mh.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${C.months.map(mrow).join('')}</tbody></table></div>
+  <h3>Cost-reduction modules</h3>${mods}
+  <h3>Long-term projection</h3><div class="mtr-grid">${charts.filter(c => ['pkwh', 'pcost', 'cum', 'pkva'].includes(c.id)).map(fig).join('')}</div><div style="margin-top:12px">${proj}</div>
+  <h3>Infrastructure recommendations, from the start of the build</h3>${infra}
+  <h3>How this was calculated</h3><ul class="note">${C.notes.map(n => `<li>${esc(n)}</li>`).join('')}</ul>
+  <div class="row noprint" style="margin-top:12px"><button class="btn primary" data-act="dl-mtr-pptx">PowerPoint summary (.pptx)</button><button class="btn" data-act="dl-mtr-xlsx">Excel workbook (.xlsx)</button></div><p class="note">The summary is a standard .pptx file built in your browser – no subscription or Microsoft account needed. It opens free in LibreOffice Impress, OnlyOffice, Google Slides and Keynote, as well as PowerPoint.</p></section>`;
+};
+
+/* --- PowerPoint summary: a real .pptx built in the browser (slides, charts as pictures, tables) --- */
+const pxE = i => Math.round(i * 914400), pxX = s => String(s ?? '').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const pxCut = (s, n) => { s = String(s ?? ''); return s.length > n ? s.slice(0, n - 1).trimEnd() + '…' : s; };
+function pxPara(p) {
+  const runs = p.runs || [{ t: p.t }];
+  return `<a:p><a:pPr algn="${p.al || 'l'}"${p.bullet ? ' marL="228600" indent="-228600"' : ''}><a:spcAft><a:spcPts val="${Math.round((p.after == null ? 4 : p.after) * 100)}"/></a:spcAft>${p.bullet ? '<a:buFont typeface="Arial"/><a:buChar char="•"/>' : '<a:buNone/>'}</a:pPr>${runs.map(r => `<a:r><a:rPr lang="en-GB" sz="${Math.round((r.sz || p.sz || 14) * 100)}" b="${(r.b != null ? r.b : p.b) ? 1 : 0}" dirty="0"><a:solidFill><a:srgbClr val="${r.c || p.c || '1B2220'}"/></a:solidFill><a:latin typeface="Calibri"/></a:rPr><a:t>${pxX(r.t)}</a:t></a:r>`).join('')}</a:p>`;
+}
+function pxText(id, x, y, w, h, paras, o = {}) { return `<p:sp><p:nvSpPr><p:cNvPr id="${id}" name="Text ${id}"/><p:cNvSpPr txBox="1"/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x="${pxE(x)}" y="${pxE(y)}"/><a:ext cx="${pxE(w)}" cy="${pxE(h)}"/></a:xfrm><a:prstGeom prst="${o.geom || 'rect'}"><a:avLst/></a:prstGeom>${o.fill ? `<a:solidFill><a:srgbClr val="${o.fill}"/></a:solidFill>` : '<a:noFill/>'}${o.line ? `<a:ln w="9525"><a:solidFill><a:srgbClr val="${o.line}"/></a:solidFill></a:ln>` : '<a:ln><a:noFill/></a:ln>'}</p:spPr><p:txBody><a:bodyPr wrap="square" lIns="${pxE(o.pad == null ? 0.08 : o.pad)}" tIns="${pxE(o.padY == null ? 0.05 : o.padY)}" rIns="${pxE(o.pad == null ? 0.08 : o.pad)}" bIns="${pxE(o.padY == null ? 0.05 : o.padY)}" anchor="${o.anchor || 't'}"/><a:lstStyle/>${(paras.length ? paras : [{ t: '' }]).map(pxPara).join('')}</p:txBody></p:sp>`; }
+function pxRect(id, x, y, w, h, fill) { return `<p:sp><p:nvSpPr><p:cNvPr id="${id}" name="Shape ${id}"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x="${pxE(x)}" y="${pxE(y)}"/><a:ext cx="${pxE(w)}" cy="${pxE(h)}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:solidFill><a:srgbClr val="${fill}"/></a:solidFill><a:ln><a:noFill/></a:ln></p:spPr></p:sp>`; }
+function pxPic(id, rid, x, y, w, h, alt) { return `<p:pic><p:nvPicPr><p:cNvPr id="${id}" name="Chart ${id}" descr="${pxX(alt)}"/><p:cNvPicPr><a:picLocks noChangeAspect="1"/></p:cNvPicPr><p:nvPr/></p:nvPicPr><p:blipFill><a:blip r:embed="${rid}"/><a:stretch><a:fillRect/></a:stretch></p:blipFill><p:spPr><a:xfrm><a:off x="${pxE(x)}" y="${pxE(y)}"/><a:ext cx="${pxE(w)}" cy="${pxE(h)}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr></p:pic>`; }
+function pxTable(id, x, y, colW, rows, rh) {
+  const W = colW.reduce((a, b) => a + b, 0), cell = (c, hd) => { c = typeof c === 'object' && c ? c : { t: c }; const fill = hd ? '1B2220' : c.fill || 'FFFFFF'; return `<a:tc><a:txBody><a:bodyPr/><a:lstStyle/>${pxPara({ t: c.t, sz: c.sz || (hd ? 11 : 11), b: hd || c.b, c: hd ? 'FFFFFF' : c.c, al: c.al || 'l', after: 0 })}</a:txBody><a:tcPr marL="${pxE(0.07)}" marR="${pxE(0.07)}" marT="${pxE(0.035)}" marB="${pxE(0.035)}" anchor="ctr"><a:lnB w="6350"><a:solidFill><a:srgbClr val="D3D8D2"/></a:solidFill></a:lnB><a:solidFill><a:srgbClr val="${fill}"/></a:solidFill></a:tcPr></a:tc>`; };
+  return `<p:graphicFrame><p:nvGraphicFramePr><p:cNvPr id="${id}" name="Table ${id}"/><p:cNvGraphicFramePr><a:graphicFrameLocks noGrp="1"/></p:cNvGraphicFramePr><p:nvPr/></p:nvGraphicFramePr><p:xfrm><a:off x="${pxE(x)}" y="${pxE(y)}"/><a:ext cx="${pxE(W)}" cy="${pxE(rh * rows.length)}"/></p:xfrm><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/table"><a:tbl><a:tblPr firstRow="1"/><a:tblGrid>${colW.map(w => `<a:gridCol w="${pxE(w)}"/>`).join('')}</a:tblGrid>${rows.map((r, i) => `<a:tr h="${pxE(rh)}">${r.map(c => cell(c, i === 0)).join('')}</a:tr>`).join('')}</a:tbl></a:graphicData></a:graphic></p:graphicFrame>`;
+}
+const PX_NS = 'xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"', PX_XML = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+const PX_GRP = '<p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/><a:chOff x="0" y="0"/><a:chExt cx="0" cy="0"/></a:xfrm></p:grpSpPr>';
+const PX_FILL = '<a:fillStyleLst><a:solidFill><a:schemeClr val="phClr"/></a:solidFill><a:solidFill><a:schemeClr val="phClr"/></a:solidFill><a:solidFill><a:schemeClr val="phClr"/></a:solidFill></a:fillStyleLst>';
+const PX_THEME = PX_XML + '<a:theme xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" name="NexvoraHub"><a:themeElements><a:clrScheme name="NexvoraHub"><a:dk1><a:srgbClr val="1B2220"/></a:dk1><a:lt1><a:srgbClr val="FFFFFF"/></a:lt1><a:dk2><a:srgbClr val="3D4643"/></a:dk2><a:lt2><a:srgbClr val="EEF0EC"/></a:lt2><a:accent1><a:srgbClr val="B9471A"/></a:accent1><a:accent2><a:srgbClr val="4F8FCF"/></a:accent2><a:accent3><a:srgbClr val="2C7A4B"/></a:accent3><a:accent4><a:srgbClr val="8E63C4"/></a:accent4><a:accent5><a:srgbClr val="9A6A0B"/></a:accent5><a:accent6><a:srgbClr val="B0281F"/></a:accent6><a:hlink><a:srgbClr val="0563C1"/></a:hlink><a:folHlink><a:srgbClr val="954F72"/></a:folHlink></a:clrScheme><a:fontScheme name="NexvoraHub"><a:majorFont><a:latin typeface="Calibri"/><a:ea typeface=""/><a:cs typeface=""/></a:majorFont><a:minorFont><a:latin typeface="Calibri"/><a:ea typeface=""/><a:cs typeface=""/></a:minorFont></a:fontScheme><a:fmtScheme name="NexvoraHub">' + PX_FILL + '<a:lnStyleLst><a:ln w="6350"><a:solidFill><a:schemeClr val="phClr"/></a:solidFill></a:ln><a:ln w="12700"><a:solidFill><a:schemeClr val="phClr"/></a:solidFill></a:ln><a:ln w="19050"><a:solidFill><a:schemeClr val="phClr"/></a:solidFill></a:ln></a:lnStyleLst><a:effectStyleLst><a:effectStyle><a:effectLst/></a:effectStyle><a:effectStyle><a:effectLst/></a:effectStyle><a:effectStyle><a:effectLst/></a:effectStyle></a:effectStyleLst><a:bgFillStyleLst><a:solidFill><a:schemeClr val="phClr"/></a:solidFill><a:solidFill><a:schemeClr val="phClr"/></a:solidFill><a:solidFill><a:schemeClr val="phClr"/></a:solidFill></a:bgFillStyleLst></a:fmtScheme></a:themeElements></a:theme>';
+const PX_REL = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships', PX_RELS = b => PX_XML + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' + b + '</Relationships>';
+async function mtrPptx(C) {
+  const charts = mtrChartSet(C, true), png = {}; for (const ch of charts) { try { png[ch.id] = await mtrPng(ch.svg, ch.w * 2, ch.h * 2); } catch (e) { png[ch.id] = null; } }
+  const cur = C.cur, slides = [], media = [], name = S.project.name || 'Project', period = `${C.months[0].label} – ${C.months[C.months.length - 1].label}`, GREY = '5B6662', ACC = 'B9471A';
+  const mk = () => { const s = { sh: [], pics: [], id: 2 }; s.nid = () => ++s.id; return s; };
+  const frame = (s, title, sub) => { s.sh.push(pxRect(s.nid(), 0, 0, 13.333, 0.12, ACC), pxText(s.nid(), 0.5, 0.3, 12.3, 0.7, [{ t: title, sz: 28, b: true }], { anchor: 'ctr' })); if (sub) s.sh.push(pxText(s.nid(), 0.5, 0.95, 12.3, 0.4, [{ t: sub, sz: 14, c: GREY }])); s.sh.push(pxText(s.nid(), 0.5, 7.05, 9, 0.3, [{ t: `NexvoraHub Studio · Meter analysis · ${pxCut(name, 50)}`, sz: 10, c: GREY }]), pxText(s.nid(), 11.8, 7.05, 1.1, 0.3, [{ t: String(slides.length + 1), sz: 10, c: GREY, al: 'r' }])); };
+  const pic = (s, key, x, y, w, h, alt) => { if (!png[key]) { s.sh.push(pxText(s.nid(), x, y, w, h, [{ t: '(chart not available in this browser – see the dashboard)', sz: 12, c: GREY }], { line: 'D3D8D2' })); return; } media.push(png[key]); const rid = 'rId' + (2 + s.pics.length); s.pics.push({ rid, file: 'image' + media.length + '.png' }); s.sh.push(pxPic(s.nid(), rid, x, y, w, h, alt)); };
+  const bl = (arr, sz = 14) => arr.map(t => ({ t, sz, bullet: true, after: 6 }));
+  // 1 title
+  { const s = mk(); s.sh.push(pxRect(s.nid(), 0, 0, 13.333, 7.5, '1B2220'), pxRect(s.nid(), 0.7, 2.55, 0.12, 1.9, ACC), pxText(s.nid(), 1.0, 2.4, 11.5, 1.2, [{ t: 'Energy meter analysis', sz: 44, b: true, c: 'FFFFFF' }], { anchor: 'ctr' }), pxText(s.nid(), 1.0, 3.55, 11.5, 0.6, [{ t: `${name} · ${period}`, sz: 20, c: 'E3E8E4' }]), pxText(s.nid(), 1.0, 4.15, 11.5, 0.5, [{ t: 'Consumption, cost, power factor, savings and a long-term projection', sz: 16, c: '98A39E' }]), pxText(s.nid(), 1.0, 6.7, 11.5, 0.4, [{ t: `Prepared with NexvoraHub Studio · ${new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}`, sz: 12, c: '98A39E' }])); slides.push(s); }
+  // 2 summary
+  { const s = mk(); frame(s, 'Executive summary', `${period} · ${C.months.length} months of meter readings`);
+    const cards = [['Total energy', C.totKwh != null ? `${f0(C.totKwh)} kWh` : '–', C.A != null ? `${f0(C.A)} kWh a year` : ''], ['Total cost', C.totCost != null ? `${cur} ${f0(C.totCost)}` : '–', C.Ac != null ? `${cur} ${f0(C.Ac)} a year` : ''], ['Average unit cost', C.unitAvg != null ? `${cur} ${C.unitAvg.toFixed(3)}` : '–', 'per kWh, all-in'], ['Average power factor', C.pfAvg != null ? C.pfAvg.toFixed(2) : '–', C.pfAvg != null ? `target ${C.tgt}` : 'no data'], ['Peak demand', C.peakKva != null ? `${f0(C.peakKva)} kVA` : '–', C.peak ? C.peak.label : ''], ['Consumption trend', C.trend.ok ? `${C.trend.pctYr >= 0 ? '+' : ''}${(C.trend.pctYr * 100).toFixed(1)}% a year` : '–', C.trend.ok ? `R² ${C.trend.r2.toFixed(2)}` : 'needs 6+ months']];
+    cards.forEach((c, i) => { const x = 0.5 + (i % 3) * 4.15, y = 1.55 + Math.floor(i / 3) * 1.45; s.sh.push(pxText(s.nid(), x, y, 3.95, 1.3, [{ t: c[0].toUpperCase(), sz: 11, c: GREY, after: 2 }, { t: c[1], sz: 26, b: true, after: 2 }, { t: c[2], sz: 12, c: GREY }], { fill: 'F6F7F4', line: 'D3D8D2', pad: 0.15, padY: 0.1 })); });
+    s.sh.push(pxText(s.nid(), 0.5, 4.55, 12.3, 2.4, bl(C.findings.filter(f => f[0] !== 'info' || true).slice(0, 4).map(f => pxCut(f[1], 230)), 13))); slides.push(s); }
+  // 3 consumption
+  if (C.has.kwh) { const s = mk(); frame(s, 'Consumption over the period', 'Monthly energy with the fitted trend'); pic(s, 'hist', 0.5, 1.5, 8.0, 4.0, 'Monthly energy and trend');
+    const b = [C.trend.ok ? `Trend ${C.trend.pctYr >= 0 ? '+' : ''}${(C.trend.pctYr * 100).toFixed(1)}% a year${C.yoy != null ? `; last 12 months ${(C.yoy * 100).toFixed(1)}% vs the year before` : ''}` : 'Fewer than six complete months – no trend claimed', C.season ? `Heaviest month ${MTR_MONN[C.season.hi]} (${Math.round(C.season.idx[C.season.hi] * 100)}% of average), lightest ${MTR_MONN[C.season.lo]} (${Math.round(C.season.idx[C.season.lo] * 100)}%)` : 'Seasonality needs 12+ months', `Annual use ${f0(C.A)} kWh${C.Ac != null ? `, ${cur} ${f0(C.Ac)}` : ''}`, C.prof ? `Base load ${f0(C.prof.base)} kW – ${Math.round(C.prof.baseShare * 100)}% of the daily average` : null, C.anomalies.length ? `Months to investigate: ${C.anomalies.slice(0, 4).map(a => a.m.label).join(', ')}` : 'No unusual months found'].filter(Boolean);
+    s.sh.push(pxText(s.nid(), 8.7, 1.5, 4.2, 4.6, bl(b, 13))); s.sh.push(pxText(s.nid(), 0.5, 5.65, 8.0, 0.9, [{ t: pxCut(charts.find(c => c.id === 'hist').cap, 200), sz: 11, c: GREY }])); slides.push(s); }
+  // 4 demand and power factor
+  if (C.has.kva || C.has.pf) { const s = mk(); frame(s, 'Demand and power factor', 'Peak kVA each month and the power factor against its target'); pic(s, 'dem', 0.5, 1.5, 8.0, 4.0, 'Peak demand and power factor');
+    const b = [C.pfAvg != null ? `Average power factor ${C.pfAvg.toFixed(2)} against ${C.tgt}${C.pfAvg < C.tgt ? ` – below target in ${C.below.length} of ${C.nPf} months` : ''}` : 'No power-factor data – add kVA and kVAr', C.peakKva != null ? `Peak demand ${f0(C.peakKva)} kVA${C.peak ? ' in ' + C.peak.label : ''}${C.peakKw ? `, ${f0(C.peakKw)} kW` : ''}` : null, C.lf != null ? `Load factor ${(C.lf * 100).toFixed(0)}%` : null, C.pfAvg != null && C.pfAvg < C.tgt && C.penAnn > 0 ? `Avoidable power-factor charge about ${cur} ${f0(C.penAnn)} a year (assumed rule)` : null, C.pfc ? `Correction of about ${f0(C.pfc.bank)} kVAr cuts demand by ${f0(C.pfc.red)} kVA` : null].filter(Boolean);
+    s.sh.push(pxText(s.nid(), 8.7, 1.5, 4.2, 4.6, bl(b, 13))); slides.push(s); }
+  // 5 modules
+  if (C.A != null) { const s = mk(); frame(s, 'Cost-reduction modules', 'Annual savings and indicative investment for each module'); const on = x => x ? 'Yes' : 'No';
+    const rows = [['Module', 'Selected', 'kWh saved / yr', `${cur} saved / yr`, `Investment ${cur}`, 'Payback (yrs)']];
+    C.meas.forEach(x => rows.push([x.l, on(x.on), f0(x.kwh), f0(x.save), f0(x.capex), x.pb.toFixed(1)].map((t, i) => i < 2 ? t : { t, al: 'r' })));
+    if (C.pv) rows.push([`Solar PV – ${f0(C.pv.kwp)} kWp`, on(C.M.m.pv), f0(C.pv.use), f0(C.pv.save), f0(C.pv.capex), C.pv.save ? (C.pv.capex / C.pv.save).toFixed(1) : '–'].map((t, i) => i < 2 ? t : { t, al: 'r' }));
+    if (C.pfc) rows.push([`Power-factor correction – ${f0(C.pfc.bank)} kVAr`, on(C.M.m.pfc), '–', f0(C.pfc.save), f0(C.pfc.capex), C.pfc.save ? (C.pfc.capex / C.pfc.save).toFixed(1) : '–'].map((t, i) => i < 2 ? t : { t, al: 'r' }));
+    if (C.pks) rows.push([`Peak shaving – ${f0(C.pks.kva)} kVA`, on(C.M.m.peak), '–', f0(C.pks.save), f0(C.pks.capex), C.pks.save ? (C.pks.capex / C.pks.save).toFixed(1) : '–'].map((t, i) => i < 2 ? t : { t, al: 'r' }));
+    rows.push([{ t: 'Selected modules, first year', b: true, fill: 'F6F7F4' }, { t: '', fill: 'F6F7F4' }, { t: f0(C.effKwh + (C.pv ? C.pv.use : 0)), b: true, al: 'r', fill: 'F6F7F4' }, { t: f0(C.saveYr), b: true, al: 'r', fill: 'F6F7F4' }, { t: f0(C.capex), b: true, al: 'r', fill: 'F6F7F4' }, { t: C.saveYr ? (C.capex / C.saveYr).toFixed(1) : '–', b: true, al: 'r', fill: 'F6F7F4' }]);
+    s.sh.push(pxTable(s.nid(), 0.5, 1.5, [4.6, 1.1, 1.6, 1.7, 1.8, 1.5], rows, 0.4)); s.sh.push(pxText(s.nid(), 0.5, 6.55, 12.3, 0.45, [{ t: 'Efficiency measures overlap, so the combined saving is below the sum of the rows. Investments are indicative – replace with quotations.', sz: 11, c: GREY }])); slides.push(s); }
+  // 6 projection
+  if (C.proj[0].costB != null) { const L = C.proj[C.N], s = mk(); frame(s, `Long-term projection – ${C.N} years`, `${(C.g * 100).toFixed(1)}% demand growth a year, ${(C.esc * 100).toFixed(1)}% tariff escalation a year`); pic(s, 'pcost', 0.5, 1.5, 8.0, 4.0, 'Projected annual cost');
+    s.sh.push(pxText(s.nid(), 8.7, 1.5, 4.2, 4.6, bl([`Energy in ${L.year}: ${f0(L.kwhB)} kWh (from ${f0(C.A)} now)`, `Annual cost in ${L.year}: ${cur} ${f0(L.costB)} (from ${cur} ${f0(C.Ac)} now)`, L.costM != null && C.capex > 0 ? `With the selected measures: ${cur} ${f0(L.costM)}` : 'Select modules to see the effect of measures', `Carbon in ${L.year}: ${f0(L.co2B)} tCO₂${C.capex > 0 ? `, ${f0(L.co2M)} with measures` : ''}`, C.has.kva ? `Peak demand in ${L.year}: ${f0(L.peakB)} kVA` : null].filter(Boolean), 13))); s.sh.push(pxText(s.nid(), 0.5, 5.65, 8.0, 0.9, [{ t: 'Scenario, not a forecast: growth comes from the measured trend unless set by hand; the grid carbon factor is held constant.', sz: 11, c: GREY }])); slides.push(s); }
+  // 7 payback
+  if (C.capex > 0 && C.saveYr > 0) { const s = mk(); frame(s, 'Return on investment', 'Cumulative net saving after the up-front cost'); pic(s, 'cum', 0.5, 1.5, 8.0, 4.0, 'Cumulative net saving');
+    s.sh.push(pxText(s.nid(), 8.7, 1.5, 4.2, 4.6, bl([`Investment ${cur} ${f0(C.capex)}`, `First-year saving ${cur} ${f0(C.saveYr)}`, `Simple payback ${C.payback != null ? C.payback.toFixed(1) + ' years' : 'beyond ' + C.N + ' years'}`, `Net present value ${cur} ${f0(C.npv)} at ${(C.disc * 100).toFixed(1)}%`, `Net saving over ${C.N} years ${cur} ${f0(C.proj[C.N].cum)}`], 14))); slides.push(s); }
+  // 8 infrastructure
+  { const s = mk(); frame(s, 'Infrastructure recommendations', 'From the start of the build to the long term'); const rows = [['Stage', 'Recommendation', 'Priority']], seen = {};
+    C.infra.slice().sort((a, b) => a.order - b.order || (a.pr === 'High' ? -1 : 1)).forEach(x => { seen[x.ph] = (seen[x.ph] || 0) + 1; if (seen[x.ph] <= 2) rows.push([x.ph, pxCut(x.item, 120), { t: x.pr, b: true, c: x.pr === 'High' ? 'B0281F' : x.pr === 'Medium' ? '9A6A0B' : GREY }]); });
+    s.sh.push(pxTable(s.nid(), 0.5, 1.5, [2.3, 8.7, 1.3], rows, 0.44)); slides.push(s); }
+  // 9 assumptions and next steps
+  { const s = mk(); frame(s, 'Data, assumptions and next steps'); s.sh.push(pxText(s.nid(), 0.5, 1.2, 6.0, 0.4, [{ t: 'How this was calculated', sz: 16, b: true, c: ACC }]), pxText(s.nid(), 0.5, 1.65, 6.0, 5.2, bl(C.notes.slice(0, 7).map(n => pxCut(n, 190)), 11)), pxText(s.nid(), 6.9, 1.2, 6.0, 0.4, [{ t: 'Next steps', sz: 16, b: true, c: ACC }]), pxText(s.nid(), 6.9, 1.65, 6.0, 5.2, bl(['Confirm the tariff, capacity charge and power-factor rule with the utility bill', 'Replace indicative costs with supplier quotations', C.dtH > 200 ? 'Fit interval metering – daily profiles show where the savings really are' : 'Keep the interval data and review it monthly', 'Agree the measures and the order of delivery', 'Re-run this analysis every year as new readings arrive'], 12))); slides.push(s); }
+  // package
+  const ct = PX_XML + '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/><Override PartName="/ppt/presentation.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml"/><Override PartName="/ppt/slideMasters/slideMaster1.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slideMaster+xml"/><Override PartName="/ppt/slideLayouts/slideLayout1.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slideLayout+xml"/><Override PartName="/ppt/theme/theme1.xml" ContentType="application/vnd.openxmlformats-officedocument.theme+xml"/>' + slides.map((_, i) => `<Override PartName="/ppt/slides/slide${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slide+xml"/>`).join('') + '</Types>';
+  const files = [{ name: '[Content_Types].xml', data: ct }, { name: '_rels/.rels', data: PX_RELS(`<Relationship Id="rId1" Type="${PX_REL}/officeDocument" Target="ppt/presentation.xml"/>`) },
+    { name: 'ppt/presentation.xml', data: PX_XML + `<p:presentation ${PX_NS} saveSubsetFonts="1"><p:sldMasterIdLst><p:sldMasterId id="2147483648" r:id="rId1"/></p:sldMasterIdLst><p:sldIdLst>${slides.map((_, i) => `<p:sldId id="${256 + i}" r:id="rId${i + 2}"/>`).join('')}</p:sldIdLst><p:sldSz cx="12192000" cy="6858000"/><p:notesSz cx="6858000" cy="9144000"/></p:presentation>` },
+    { name: 'ppt/_rels/presentation.xml.rels', data: PX_RELS(`<Relationship Id="rId1" Type="${PX_REL}/slideMaster" Target="slideMasters/slideMaster1.xml"/>` + slides.map((_, i) => `<Relationship Id="rId${i + 2}" Type="${PX_REL}/slide" Target="slides/slide${i + 1}.xml"/>`).join('') + `<Relationship Id="rId${slides.length + 2}" Type="${PX_REL}/theme" Target="theme/theme1.xml"/>`) },
+    { name: 'ppt/slideMasters/slideMaster1.xml', data: PX_XML + `<p:sldMaster ${PX_NS}><p:cSld><p:bg><p:bgRef idx="1001"><a:schemeClr val="bg1"/></p:bgRef></p:bg><p:spTree>${PX_GRP}</p:spTree></p:cSld><p:clrMap bg1="lt1" tx1="dk1" bg2="lt2" tx2="dk2" accent1="accent1" accent2="accent2" accent3="accent3" accent4="accent4" accent5="accent5" accent6="accent6" hlink="hlink" folHlink="folHlink"/><p:sldLayoutIdLst><p:sldLayoutId id="2147483649" r:id="rId1"/></p:sldLayoutIdLst><p:txStyles><p:titleStyle><a:lvl1pPr><a:defRPr sz="3200"/></a:lvl1pPr></p:titleStyle><p:bodyStyle><a:lvl1pPr><a:defRPr sz="1800"/></a:lvl1pPr></p:bodyStyle><p:otherStyle><a:defPPr><a:defRPr lang="en-US"/></a:defPPr></p:otherStyle></p:txStyles></p:sldMaster>` },
+    { name: 'ppt/slideMasters/_rels/slideMaster1.xml.rels', data: PX_RELS(`<Relationship Id="rId1" Type="${PX_REL}/slideLayout" Target="../slideLayouts/slideLayout1.xml"/><Relationship Id="rId2" Type="${PX_REL}/theme" Target="../theme/theme1.xml"/>`) },
+    { name: 'ppt/slideLayouts/slideLayout1.xml', data: PX_XML + `<p:sldLayout ${PX_NS} type="blank" preserve="1"><p:cSld name="Blank"><p:spTree>${PX_GRP}</p:spTree></p:cSld><p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr></p:sldLayout>` },
+    { name: 'ppt/slideLayouts/_rels/slideLayout1.xml.rels', data: PX_RELS(`<Relationship Id="rId1" Type="${PX_REL}/slideMaster" Target="../slideMasters/slideMaster1.xml"/>`) },
+    { name: 'ppt/theme/theme1.xml', data: PX_THEME }];
+  let mi = 0; slides.forEach((s, i) => { files.push({ name: `ppt/slides/slide${i + 1}.xml`, data: PX_XML + `<p:sld ${PX_NS}><p:cSld><p:spTree>${PX_GRP}${s.sh.join('')}</p:spTree></p:cSld><p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr></p:sld>` }, { name: `ppt/slides/_rels/slide${i + 1}.xml.rels`, data: PX_RELS(`<Relationship Id="rId1" Type="${PX_REL}/slideLayout" Target="../slideLayouts/slideLayout1.xml"/>` + s.pics.map(p => `<Relationship Id="${p.rid}" Type="${PX_REL}/image" Target="../media/${p.file}"/>`).join('')) }); });
+  media.forEach((m, i) => files.push({ name: `ppt/media/image${i + 1}.png`, data: m }));
+  return XLSX.zip(files);
+}
+
+/* --- Excel workbook of the analysis --- */
+function mtrXlsx(C) {
+  const B = (s, v) => ({ v, s }), cur = C.cur, num = v => v == null || !isFinite(v) ? '' : Math.round(v * 1000) / 1000;
+  const sum = [[B(2, 'Meter analysis')], [], ['Project', S.project.name || ''], ['Data', C.M.file || ''], ['Period', `${C.months[0].label} – ${C.months[C.months.length - 1].label}`], ['Months', C.months.length], [], [B(1, 'Key figure'), B(1, 'Value'), B(1, 'Unit')],
+    ['Total energy', num(C.totKwh), 'kWh'], ['Annual energy', num(C.A), 'kWh / year'], ['Total cost', num(C.totCost), cur], ['Annual cost', num(C.Ac), cur + ' / year'], ['Average unit cost', num(C.unitAvg), cur + ' / kWh'], ['Average power factor', num(C.pfAvg), ''], ['Target power factor', C.tgt, ''], ['Peak demand', num(C.peakKva), 'kVA'], ['Load factor', num(C.lf), ''], ['Trend', C.trend.ok ? num(C.trend.pctYr) : '', 'per year'], ['Avoidable power-factor cost (estimate)', num(C.penAnn), cur + ' / year'], ['Savings, first year (selected modules)', num(C.saveYr), cur + ' / year'], ['Investment (selected modules)', num(C.capex), cur], ['Payback', C.payback != null ? num(C.payback) : '', 'years'], ['Net present value', num(C.npv), cur], [], [B(1, 'What the data says')], ...C.findings.map(f => [f[1]])];
+  const mon = [['Month', 'kWh', 'Change on prior month', 'Cost ' + cur, 'Unit cost', 'Peak kVA', 'Peak kW', 'Power factor', 'Partial month', 'Notes'].map(t => B(1, t)), ...C.months.map(m => [m.label, num(m.kwh), m.mom != null ? B(3, m.mom) : '', num(m.cost), num(m.unitAvg), num(m.kva), num(m.kw), num(m.pf), m.partial ? 'yes' : '', C.anomalies.filter(a => a.m === m).map(a => a.why).join('; ')])];
+  const mod = [['Module', 'Selected', 'kWh saved / year', cur + ' saved / year', 'Investment ' + cur, 'Payback years'].map(t => B(1, t))];
+  C.meas.forEach(x => mod.push([x.l, x.on ? 'yes' : 'no', num(x.kwh), num(x.save), num(x.capex), x.pb])); if (C.pv) mod.push([`Solar PV ${f0(C.pv.kwp)} kWp`, C.M.m.pv ? 'yes' : 'no', num(C.pv.use), num(C.pv.save), num(C.pv.capex), C.pv.save ? num(C.pv.capex / C.pv.save) : '']); if (C.pfc) mod.push([`Power-factor correction ${f0(C.pfc.bank)} kVAr`, C.M.m.pfc ? 'yes' : 'no', '', num(C.pfc.save), num(C.pfc.capex), C.pfc.save ? num(C.pfc.capex / C.pfc.save) : '']); if (C.pks) mod.push([`Peak shaving ${f0(C.pks.kva)} kVA`, C.M.m.peak ? 'yes' : 'no', '', num(C.pks.save), num(C.pks.capex), C.pks.save ? num(C.pks.capex / C.pks.save) : '']);
+  const pr = [['Year', 'Peak kVA', 'kWh as is', 'kWh with measures', 'Cost as is ' + cur, 'Cost with measures ' + cur, 'Saving ' + cur, 'Cumulative net ' + cur, 'tCO2 as is', 'tCO2 with measures'].map(t => B(1, t)), ...C.proj.map(p => [p.y === 0 ? 'Now (metered)' : p.year, num(p.peakB), num(p.kwhB), num(p.kwhM), num(p.costB), num(p.costM), num(p.sav), num(p.cum), num(p.co2B), num(p.co2M)])];
+  const inf = [['Stage', 'Recommendation', 'Why – from the data', 'Benefit', 'Priority'].map(t => B(1, t)), ...C.infra.slice().sort((a, b) => a.order - b.order).map(x => [x.ph, x.item, x.why, x.imp, x.pr])];
+  const ass = [[B(1, 'Assumption'), B(1, 'Value')], ['Unit cost used where none in file', C.tariff], ['Capacity charge per kVA per month', C.dr], ['Target power factor', C.tgt], ['Power-factor charge, % of energy per 0.01 below target', C.M.pfPen], ['Demand growth', B(3, C.g)], ['Tariff escalation', B(3, C.esc)], ['Discount rate', B(3, C.disc)], ['Grid carbon kgCO2e/kWh', C.co2], ['PV yield kWh/kWp/year', C.yld], [], [B(1, 'Notes')], ...C.notes.map(n => [n])];
+  return XLSX.book([{ name: 'Summary', rows: sum }, { name: 'Monthly', rows: mon }, { name: 'Modules', rows: mod }, { name: 'Projection', rows: pr }, { name: 'Infrastructure', rows: inf }, { name: 'Assumptions', rows: ass }]).bytes;
+}
+function mtrTemplate() {
+  const B = v => ({ v, s: 1 });
+  return XLSX.book([{ name: 'Meter readings', rows: [['Date', 'kWh', 'Max demand kVA', 'kVAr', 'Power factor', 'Unit cost per kWh'].map(B), ['2025-01-31', 81250, 410, 250, 0.85, 0.24], ['2025-02-28', 76400, 395, 240, 0.85, 0.24], ['2025-03-31', 79800, 405, 248, 0.85, 0.24]] },
+    { name: 'How to fill', rows: [[{ v: 'How to fill this template', s: 2 }], [], ['One row per reading – monthly bills, daily totals or 15-minute interval data all work.'], ['Only the date and ONE of kWh, kVA, kW or power factor are needed. Delete columns you do not have.'], ['If the kWh column is a cumulative meter register, say so in the heading (for example “Meter reading kWh”) or choose it on the page.'], ['Dates can be 2025-01-31, 31/01/2025 or Jan 2025. A reading on the 1st of a month closes the previous month.'], ['Replace the example rows with your own readings.']] }]).bytes;
+}
+function mtrExample() {
+  const now = new Date(), end = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1), rows = [['Date', 'kWh', 'Max demand kVA', 'kVAr', 'Power factor', 'Unit cost per kWh']];
+  for (let i = 24; i >= 1; i--) {
+    const d = new Date(end); d.setUTCMonth(d.getUTCMonth() - i); const k = 24 - i, m = d.getUTCMonth(), dim = new Date(Date.UTC(d.getUTCFullYear(), m + 1, 0)).getUTCDate();
+    const kwh = Math.round(78000 * (1 + 0.14 * Math.cos((m - 6.5) * Math.PI / 6)) * (1 + 0.035 * k / 12) * (1 + 0.02 * Math.sin(k * 12.9898)) * dim / 30.4), avgKw = kwh / (dim * 24), pf = Math.round((0.84 + 0.03 * Math.sin(k * 1.7)) * 100) / 100, kva = Math.round(avgKw / 0.58 / pf);
+    rows.push([new Date(Date.UTC(d.getUTCFullYear(), m, dim)).toISOString().slice(0, 10), kwh, kva, Math.round(kva * Math.sin(Math.acos(pf))), pf, Math.round(0.24 * (1 + 0.05 * Math.floor(k / 12)) * 1000) / 1000]);
+  }
+  return rows;
+}
+
+/* --- actions: loading data, re-reading columns, downloads --- */
+function mtrLoad(sheets, si, name) {
+  const sh = sheets[si], det = mtrDetect(sh.table); MTR_PEND = { name, sheets, si, det };
+  const res = mtrImport(sh.table, name, det, S.meter.kind); mtrApply(res, name, { start: S.meter.start });
+  return res;
+}
+function mtrDone(name, res) { const C = mtrCalc(); render(); toast(`${name}: ${f0(res.meta.nIn)} readings read${C ? ', ' + C.months.length + ' months' : ''}`); }
+function mtrAct(act, b) {
+  if (!act || !/^(mtr-|dl-mtr-)/.test(act)) return false;
+  const M = S.meter, ro = !act.startsWith('dl-') && !canEdit('meter'); if (ro) { toast('View only for your role – change role on the Welcome page'); return true; }
+  const fail = (e, name) => { toast((name ? name + ': ' : '') + (e && e.message ? e.message : 'could not be read')); render(); };
+  if (act === 'mtr-example') { try { const t = mtrExample(); MTR_PEND = null; M.kind = 'auto'; mtrLoad([{ name: 'Example', table: t }], 0, 'Example meter data (24 months)'); M.example = true; persist(); mtrDone('Example data', { meta: M.meta }); } catch (e) { fail(e, 'Example'); } return true; }
+  if (act === 'mtr-clear') { M.rows = []; M.prof = null; M.meta = null; M.file = ''; M.example = false; MTR_PEND = null; persist(); render(); toast('Meter data cleared'); return true; }
+  if (act === 'mtr-paste') { const ta = document.getElementById('mtrPaste'), t = ta ? ta.value : ''; try { const tb = mtrCsv(t); if (tb.length < 2) throw new Error('paste a header row and at least one reading'); const r = mtrLoad([{ name: 'Pasted', table: tb }], 0, 'Pasted rows'); mtrDone('Pasted rows', r); } catch (e) { fail(e, 'Pasted rows'); } return true; }
+  if (act === 'mtr-remap') {
+    if (!MTR_PEND) { toast('Choose the file again to change its columns'); return true; }
+    const cols = {}; document.querySelectorAll('[data-mtrmap]').forEach(s => { if (s.value !== '') cols[s.dataset.mtrmap] = +s.value; }); const kd = document.getElementById('mtrKind'); M.kind = kd ? kd.value : 'auto';
+    const p = MTR_PEND, det = { ...p.det, cols }; det.kvarEnergy = cols.kvar != null && /varh/i.test(det.heads[cols.kvar] || ''); det.scale = cols.kwh != null && /mwh/i.test(det.heads[cols.kwh] || '') && !/kwh/i.test(det.heads[cols.kwh] || '') ? 1000 : 1; p.det = det;
+    try { const r = mtrImport(p.sheets[p.si].table, p.name, det, M.kind); mtrApply(r, p.name); mtrDone(p.name, r); } catch (e) { fail(e, p.name); } return true;
+  }
+  if (act === 'mtr-template') { save('meter-readings-template.xlsx', mtrTemplate(), 'Meter readings template'); return true; }
+  if (act === 'dl-mtr-xlsx') { const C = mtrCalc(); if (!C) { toast('Add meter readings first'); return true; } save((S.project.ref || 'project').replace(/[\\/:*?"<>|]+/g, '_') + '-meter-analysis.xlsx', mtrXlsx(C), 'Meter analysis workbook'); return true; }
+  if (act === 'dl-mtr-pptx') { const C = mtrCalc(); if (!C) { toast('Add meter readings first'); return true; } toast('Building the PowerPoint…'); mtrPptx(C).then(d => save((S.project.ref || 'project').replace(/[\\/:*?"<>|]+/g, '_') + '-meter-analysis.pptx', d, 'PowerPoint summary')).catch(e => toast('PowerPoint could not be built: ' + (e && e.message ? e.message : e))); return true; }
+  return true;
+}
+document.addEventListener('change', async e => {
+  const t = e.target; if (!t) return;
+  if (t.id === 'mtrSheet' && MTR_PEND) { if (!canEdit('meter')) return; try { MTR_PEND.si = +t.value; const r = mtrLoad(MTR_PEND.sheets, MTR_PEND.si, MTR_PEND.name); mtrDone(MTR_PEND.name, r); } catch (err) { toast(err.message || 'could not be read'); render(); } return; }
+  if (t.id !== 'mtrIn') return; const f = t.files && t.files[0]; t.value = ''; if (!f) return;
+  if (!canEdit('meter')) { toast('View only for your role – change role on the Welcome page'); return; }
+  if (f.size > 40e6) { toast(`${f.name}: file is too large (over 40 MB) – export fewer months or hourly values`); return; }
+  try {
+    let sheets; if (/\.xls$/i.test(f.name)) throw new Error('old .xls files cannot be read – save as .xlsx or .csv');
+    if (/\.xlsx?m?$/i.test(f.name)) { if (typeof DecompressionStream === 'undefined') throw new Error('this browser cannot open .xlsx here – save the sheet as CSV'); sheets = await mtrXlsxTables(await f.arrayBuffer()); }
+    else sheets = [{ name: 'CSV', table: mtrCsv(await f.text()) }];
+    let si = sheets.findIndex(s => { const d = mtrDetect(s.table); return d.hdr >= 0 && (d.cols.kwh != null || d.cols.kva != null || d.cols.pf != null || d.cols.kw != null); }); if (si < 0) si = 0;
+    S.meter.kind = 'auto'; const r = mtrLoad(sheets, si, f.name); mtrDone(f.name, r);
+  } catch (err) { if (MTR_PEND) { render(); } toast(`${f.name}: ${err && err.message ? err.message : 'could not be read'}`); }
+});
+
 /* ---------- design parameter checklist, energy programme and facilities register ---------- */
 // Each item is [group, parameter, unit, guidance]. Progress is kept per item in S.cl[id] = { st, val, note }.
 const CL_ST = ['Not started', 'In progress', 'Done', 'N/A'];
@@ -3710,6 +4266,7 @@ const ADV_PAGE = {
   progress: ['Progress board: work progress across design, implementation, energy, assets and facilities, each measured against its own deliverables, with flagged actions.', ['Read the bars for progress at a glance; open a board for its deliverables and actions.', 'Click any deliverable or action to go to the stage that moves it forward.'], ['Not-started deliverables count as 0 % – start each stage early so the board shows real progress.']],
   fmboardin: ['Inputs for the FM performance board: targets, hard and soft service contracts with SLA and PPM, SOP compliance, OPEX, customer satisfaction, energy, safety and strategies.', ['Add a row per service contract – or load the example to see how it works.', 'Tickets, assets, soft services and capital projects are read from their own stages.'], ['Keep contract end dates current – the board flags renewals due within 90 days.']],
   fmboard: ['A one-page FM performance board: SLA, PPM, MTTR, MTBF, availability, satisfaction, incidents, contracts, CAPEX/OPEX, energy and safety.', ['Switch between hard services, soft services or both.', 'Save as CSV or print to PDF for the monthly review.'], ['Red and amber tiles show where targets are missed – fix the inputs in their own stage.']],
+  meter: ['Upload raw meter readings (Excel or CSV) and get total energy, cost, power factor, the savings available, infrastructure advice from the start of the build and a long-term projection – with a dashboard and a PowerPoint summary.', ['Upload an Excel or CSV file of readings, or paste rows from Excel – or load the example to see how it works.', 'Check the columns the page matched; every column except one of kWh, kW, kVA or power factor is optional.', 'Set your tariff, capacity charge, power-factor rule and the projection horizon under Assumptions.', 'Tick the cost-reduction modules you would deliver and read the findings, charts and projection.', 'Save the PowerPoint summary or the Excel workbook to share.'], ['Twenty-four months of readings give the most reliable trend; interval data (hourly or 15-minute) adds the daily load profile.', 'If your kWh column is a cumulative meter register, say so under Columns used and re-analyse.', 'Costs of the modules are indicative – replace them with quotations before relying on the payback.']],
   fmreport: ['The facilities report: equipment state, tickets and SLA, soft services, capital projects and life cycle.', ['Review, then save as PDF, CSV or Excel.'], ['Use the Excel version for monthly trend tracking.']],
   drawings: ['Generates lighting and small-power layouts, board schedule and single-line diagram from room sizes.', ['Add rooms with size and type, check lux and socket counts.', 'Save as DXF to finish in AutoCAD.'], ['Treat the output as a first layout – coordinate with the architecture before issue.']],
   review: ['Reads AutoCAD DXF drawings, learns the legend and counts symbols room by room.', ['Import a DXF, check the legend mapping, then review the counts.'], ['A clean legend in the drawing gives the most reliable counts.']],
@@ -3738,6 +4295,8 @@ const ADV_HELP = [
   ['Does the generator allow for motor starting?', 'Yes. The generator is sized for the essential loads and for the starting current of large motors such as lifts and fire pumps. Check lift and pump starting methods on Lifts & pumps.', 'sizing'],
   ['How are cables derated?', 'Enter the installation method, ambient temperature and grouping for each circuit on Cables & protection; the rating factors are applied before the cable is checked for current capacity and voltage drop. Real lengths and grouping matter most.', 'circuits'],
   ['When is an RCD needed?', 'Where the regional rules call for additional protection, the circuit check looks for a 30 mA RCD (GFCI in North America) on final circuits. If a circuit fails for this reason, add RCD protection to it.', 'circuits'],
+  ['How do I analyse meter readings?', 'Open Meter analysis (after Energy management). Upload an Excel or CSV file with a date column and any of kWh, kW, kVA, kVAr, power factor and unit cost – you do not need all of them. The page gives total energy and cost, average power factor, trend and seasonality, the savings available, infrastructure advice from the design stage onwards and a long-term projection, with a PowerPoint summary and an Excel workbook to download. Files are read in your browser and never uploaded.', 'meter'],
+  ['What if my meter gives cumulative readings?', 'Heading the column “Meter reading” or choosing “a cumulative meter register” under Columns used makes the page difference successive readings to get each period’s consumption. Enter the CT × VT multiplier if the meter shows primary-side values only.', 'meter'],
   ['How do I add solar PV and batteries?', 'On Energy management tick the efficiency measures you will deliver and add PV and batteries. Annual energy, cost and carbon update with regional carbon factors, which you can edit.', 'energy'],
   ['Which data centre Tier should I choose?', 'Tier I (basic capacity) to Tier IV (fault tolerant) set the redundancy of UPS, generators and cooling. Pick the Tier the client needs on Data centre, then review UPS modules, autonomy and generator size.', 'data-centre'],
   ['What does PUE change?', 'Power usage effectiveness sets the cooling and support load on top of the IT load, so it drives the mechanical load and the transformer size. Keep it realistic for the cooling system you plan.', 'data-centre'],
@@ -3794,7 +4353,7 @@ function advSearch(q) {
 }
 function advHelpHtml(q) { const r = advSearch(q); return r.length ? r.map(h => '<details><summary>' + esc(h[0]) + '</summary><p>' + esc(h[1]) + '</p><a href="#' + h[2] + '">Go to ' + esc(vName(h[2])) + ' →</a></details>').join('') : '<p class="note">No match. Try other words, such as “cable”, “certificate”, “ticket” or “export”.</p>'; }
 // FAQ page: every help answer, grouped by topic and searchable
-const FAQ_CATS = [['start', 'Getting started & support', ['home', 'faq', 'tasks', 'project', 'admin', 'dashboard', 'coverage']], ['elec', 'Electrical design', ['sizing', 'circuits', 'checklist', 'drawings', 'review', 'data-centre', 'lifts-pumps', 'energy', 'area', 'equipment', 'compliance']], ['mep', 'Mechanical, plumbing & treatment', ['mech', 'plumb', 'treat', 'mepcomp']], ['rec', 'Certificates, records & handover', ['lvcert', 'tc', 'handover', 'registers', 'report', 'boq']], ['fm', 'Facilities & assets', ['fm', 'assets', 'fmreport', 'facilities']]];
+const FAQ_CATS = [['start', 'Getting started & support', ['home', 'faq', 'tasks', 'project', 'admin', 'dashboard', 'coverage']], ['elec', 'Electrical design', ['sizing', 'circuits', 'checklist', 'drawings', 'review', 'data-centre', 'lifts-pumps', 'energy', 'meter', 'area', 'equipment', 'compliance']], ['mep', 'Mechanical, plumbing & treatment', ['mech', 'plumb', 'treat', 'mepcomp']], ['rec', 'Certificates, records & handover', ['lvcert', 'tc', 'handover', 'registers', 'report', 'boq']], ['fm', 'Facilities & assets', ['fm', 'assets', 'fmreport', 'facilities']]];
 function faqCat(h) { return (FAQ_CATS.find(c => c[2].includes(h[2])) || FAQ_CATS[0])[0]; }
 let FAQ_Q = '';
 function faqItem(h) { return '<details><summary>' + esc(h[0]) + '</summary><p>' + esc(h[1]) + '</p>' + (h[2] === 'faq' ? '<button class="btn small" data-act="chat-open">💬 Open the help assistant</button>' : '<a href="#' + h[2] + '">Go to ' + esc(vName(h[2])) + ' →</a>') + '</details>'; }
@@ -3896,7 +4455,7 @@ const ROLES = [
   ['lead', 'Project lead', 'Every stage, from first design to asset planning – full access.', null, null],
   ['controller', 'Project controller', 'Runs the Admin centre: the whole project life cycle from concept, design and procurement to deployment, handover, operation and end of life – stage gates, programme, budget, team access and the project log. Full access.', null, null],
   ['design', 'Design engineer', 'Loads, supply, cables and protection, compliance, drawings, BOQ and the design report.',
-    ['dashboard', 'progress', 'project', 'area', 'equipment', 'lifts-pumps', 'data-centre', 'sizing', 'circuits', 'energy', 'mech', 'plumb', 'treat', 'mepcomp', 'compliance', 'checklist', 'drawings', 'review', 'coverage', 'boq', 'report'],
+    ['dashboard', 'progress', 'project', 'area', 'equipment', 'lifts-pumps', 'data-centre', 'sizing', 'circuits', 'energy', 'meter', 'mech', 'plumb', 'treat', 'mepcomp', 'compliance', 'checklist', 'drawings', 'review', 'coverage', 'boq', 'report'],
     ['project', 'area', 'equipment', 'lifts-pumps', 'data-centre', 'sizing', 'circuits', 'energy', 'compliance', 'checklist', 'drawings', 'review', 'boq', 'report']],
   ['mep', 'MEP engineer', 'Mechanical and plumbing services – heating, cooling, ventilation, water and drainage, their compliance, and the plant loads sent to the electrical design.',
     ['dashboard', 'progress', 'project', 'area', 'mech', 'plumb', 'treat', 'mepcomp', 'equipment', 'lifts-pumps', 'energy', 'compliance', 'tc', 'report'],
@@ -3905,14 +4464,14 @@ const ROLES = [
     ['dashboard', 'progress', 'drawings', 'review', 'boq', 'registers', 'lvcert', 'tc', 'handover', 'compliance', 'mech', 'plumb', 'treat', 'mepcomp', 'report'],
     ['drawings', 'review', 'boq', 'registers', 'lvcert', 'tc', 'handover']],
   ['faceng', 'Facilities engineer', 'Building services planning, planned and reactive maintenance, plant condition and the facilities report.',
-    ['dashboard', 'progress', 'facilities', 'checklist', 'assets', 'fm', 'fmreport', 'fmboardin', 'fmboard', 'energy', 'mech', 'plumb', 'treat', 'lvcert', 'tc', 'handover'],
+    ['dashboard', 'progress', 'facilities', 'checklist', 'assets', 'fm', 'fmreport', 'fmboardin', 'fmboard', 'energy', 'meter', 'mech', 'plumb', 'treat', 'lvcert', 'tc', 'handover'],
     ['facilities', 'assets', 'fm', 'fmreport', 'fmboardin', 'fmboard']],
   ['fm', 'Facility manager', 'Helpdesk and SLA, soft services, capital projects and the monthly facilities report.',
-    ['dashboard', 'progress', 'fm', 'fmreport', 'fmboardin', 'fmboard', 'facilities', 'assets', 'handover', 'energy'],
+    ['dashboard', 'progress', 'fm', 'fmreport', 'fmboardin', 'fmboard', 'facilities', 'assets', 'handover', 'energy', 'meter'],
     ['fm', 'fmreport', 'fmboardin', 'fmboard', 'facilities']],
   ['energy', 'Energy manager', 'Annual energy, cost and carbon, efficiency measures, solar PV and the demand behind them.',
-    ['dashboard', 'progress', 'energy', 'sizing', 'data-centre', 'mech', 'fmreport', 'fmboard', 'assets', 'report'],
-    ['energy']],
+    ['dashboard', 'progress', 'energy', 'meter', 'sizing', 'data-centre', 'mech', 'fmreport', 'fmboard', 'assets', 'report'],
+    ['energy', 'meter']],
   ['asset', 'Asset manager', 'Asset register, condition and risk, depreciation, life cycle and the capital replacement forecast.',
     ['dashboard', 'progress', 'assets', 'fm', 'fmreport', 'fmboard', 'handover', 'registers', 'report'],
     ['assets', 'fm', 'fmreport']],
@@ -5722,7 +6281,7 @@ function render(keepFocus) {
 function applyPlatform(name) { const p = aiPlatform(name); if (p.name === AI_CUSTOM || p.kw[1] == null) return; Object.assign(S.dc, { density: p.kw[1], liquid: p.liquid, arch: archName(p.arch) }); }
 function setPath(path, val) { const ks = path.split('.'); let o = S; ks.slice(0, -1).forEach(k => o = o[k]); o[ks[ks.length - 1]] = val; }
 function castVal(el) { if (el.type === 'checkbox') return el.checked; if (el.type === 'number') return el.value === '' ? '' : +el.value; return el.value; }
-const NUM_PATHS = /^(project\.(pf|spare)|mainSF|sizing\.|dc\.(area|m2rack|racks|itkw|density|upsEff|upsModule|autonomy|genKva|fuelH|txKva|pue|support|liquid|cduKw|swing|ramp|bessRed|bessMin)|dwg\.(ways|lightFill|uf|mf|grp)$|energy\.(tariff|demand|lf|benchmark|pv|batt|shed|pfUn|pfTg)|assetCfg\.(residual|year|start|horizon|repairPct)|fmCfg\.sla\.|fmb\.targets\.)/;
+const NUM_PATHS = /^(project\.(pf|spare)|mainSF|sizing\.|dc\.(area|m2rack|racks|itkw|density|upsEff|upsModule|autonomy|genKva|fuelH|txKva|pue|support|liquid|cduKw|swing|ramp|bessRed|bessMin)|dwg\.(ways|lightFill|uf|mf|grp)$|energy\.(tariff|demand|lf|benchmark|pv|batt|shed|pfUn|pfTg)|assetCfg\.(residual|year|start|horizon|repairPct)|fmCfg\.sla\.|fmb\.targets\.|meter\.(mult|pfTarget|pfPen|years|esc|disc|pvCapex|bankCapex|bessCapex|shed|pvShare)$)/;
 let rT;
 function onEdit(e, immediate) {
   const el = e.target;
@@ -5760,6 +6319,7 @@ document.addEventListener('click', async e => {
   if (b.dataset.del) { S[b.dataset.del].splice(+b.dataset.i, 1); persist(); render(); return; }
   const act = b.dataset.act;
   if (fmbAct(act, b)) return;
+  if (mtrAct(act, b)) return;
   if (dpbAct(act)) return;
   if (boardThemeAct(act, b)) return;
   if (act && act.startsWith('mep-')) { mepAct(act); return; }
@@ -5817,8 +6377,8 @@ let DL = null; (async () => { try { DL = await window.claude?.use?.('downloads')
 async function save(name, data, what) {
   if (!DL && !window.claude) {
     // Standalone website: use a normal browser download.
-    const type = /\.html$/.test(name) ? 'text/html' : /\.csv$/.test(name) ? 'text/csv' : /\.dxf$/.test(name) ? 'application/dxf' : /\.svg$/.test(name) ? 'image/svg+xml' : /\.xlsx$/.test(name) ? 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' : 'application/json';
-    const url = URL.createObjectURL(new Blob([data], { type: /\.xlsx$/.test(name) ? type : type + ';charset=utf-8' }));
+    const type = /\.html$/.test(name) ? 'text/html' : /\.csv$/.test(name) ? 'text/csv' : /\.dxf$/.test(name) ? 'application/dxf' : /\.svg$/.test(name) ? 'image/svg+xml' : /\.xlsx$/.test(name) ? 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' : /\.pptx$/.test(name) ? 'application/vnd.openxmlformats-officedocument.presentationml.presentation' : 'application/json';
+    const url = URL.createObjectURL(new Blob([data], { type: /\.(xlsx|pptx)$/.test(name) ? type : type + ';charset=utf-8' }));
     const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 2000); toast(`${what} downloaded`); return;
   }
@@ -5870,6 +6430,7 @@ if (location.hash === '#register') regGo(); else if (location.hash === '#guide')
 .paper h2{font-size:19px;border-bottom:1px solid #1b1f1d;padding-bottom:3px;margin:22px 0 8px}
 .paper table.r{border-collapse:collapse;width:100%;margin:6px 0 10px;font-size:12.5px;display:block;overflow-x:auto}.paper table.r th{background:#eef0ec;color:#3d4643;position:static;text-align:left;padding:5px 6px;border:1px solid #c9cfc9;white-space:normal}.paper table.r td{padding:4px 6px;border:1px solid #d8ddd8;vertical-align:top}.paper table.r td.n{text-align:right;font-family:var(--f-mono);font-size:12px}.paper table.r tr.t td{font-weight:700;background:#f4f5f2}.paper table.kv th{width:32%}
 .paper .s{font-size:12px;color:#4c5652}.paper p{max-width:75ch}
+.mtr-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr));gap:12px}.mtr-fig{margin:0;border:1px solid var(--line);border-radius:6px;padding:10px 12px;background:var(--panel);min-width:0}.mtr-fig>b{display:block;margin-bottom:4px}.mtr-fig figcaption{font-size:12px;color:var(--muted);margin-top:4px}details.mtr-in{border:1px solid var(--line);border-radius:6px;padding:8px 12px;margin:10px 0;background:var(--sunk)}details.mtr-in>summary{cursor:pointer}details.mtr-in[open]>summary{margin-bottom:8px}
 @media (max-width:700px){.paper .tb{grid-template-columns:1fr}.paper .tb-t{border-right:0;border-bottom:1px solid #1b1f1d}.paper .tb-g{grid-template-columns:repeat(2,1fr)}}
 </style>
 

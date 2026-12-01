@@ -13,7 +13,7 @@ Electrical load assessment and design tools for buildings, usable across 94 coun
 | `Electrical Load Design Report.xlsx` | Excel design template (27 sheets): regional load schedules, NEC/CEC code calculation, equipment loads with demand/diversity/simultaneity factors, lifts, pumps, data centre, BS 7671 cable and protection, transformers and switchrooms, energy management, compliance checklist, utility application data. |
 | `_build/` | Node.js scripts that generate the workbook. |
 | `app/load-designer.html` | Single-file web app (NexvoraHub Studio): load assessment, design report, AI data-centre planning, electrical drawing generator (DXF), drawing review with legend learning, panel-schedule import and design on submitted layouts, MEP, testing, FM operations, asset management, and the Progress and FM performance boards. |
-| `app/src/` | App source, AI data-centre library (`ai-dc-data.json`), data extractor, local preview server and headless tests. |
+| `app/src/` | App source (meter analysis is in `app.html` under the heading "Meter analysis"), AI data-centre library (`ai-dc-data.json`), data extractor, local preview server and headless tests. |
 | `site/index.html` | Standalone build of the app for web hosting. Only this folder is published. |
 
 ## Progress and FM performance boards
@@ -27,6 +27,27 @@ Two board stages give an at-a-glance view of the project. Both read the data the
 | **FM performance board** | Executive summary; KPI progress to target (each parameter as a % of its target); gauges for SLA, PPM, MTTR, MTBF, asset availability and satisfaction; incidents by priority (P1–P4 tickets); contracts with renewal flags (≤ 90 days); SOP compliance; soft-services KPIs; MTTR and MTBF by equipment; energy, water and CO₂; CAPEX (capital projects) and OPEX; work orders; asset management; safety and fire. Filter to hard services, soft services or both. |
 
 Definitions used on the FM board: SLA = tickets fixed within their priority SLA ÷ tickets judged (contractor-reported SLA when there are no tickets); MTTR = mean hours from raising to completing a ticket; MTBF = units × 365 days ÷ failures in 12 months; availability = units not "Not operating" ÷ units; PPM compliance = planned tasks completed ÷ issued.
+
+## Meter analysis (Stage 8b, after Energy management)
+
+Upload raw meter readings and get an interpretation without entering the rest of the project first. Everything is read and calculated in the browser; nothing is uploaded.
+
+| Input | Notes |
+|---|---|
+| Excel `.xlsx`, CSV / TSV, or rows pasted from Excel | A date column plus any of kWh, kW, kVA, kVAr, power factor, unit cost, bill. Only one of kWh, kW, kVA or power factor is required. Columns are matched by heading and can be re-mapped. A cumulative meter register (e.g. "Meter reading kWh") is differenced into consumption; meter resets are skipped. A CT × VT multiplier is applied to all readings. Hourly or 15-minute data adds a daily load profile (very long series are combined to hourly or daily values on import). |
+
+| Output | How it is worked out |
+|---|---|
+| Total energy, cost, unit cost | Sum of readings; priced from the unit-cost or bill column, else the tariff on the Energy management page; capacity charge added when there is no bill column |
+| Average power factor, cost of poor power factor | kWh-weighted PF (derived from kW/kVA/kVAr when not measured); the penalty rule is a setting (% of the energy charge per 0.01 below target) |
+| Peak demand, load factor | Highest kVA (and kW) by month; average kW ÷ peak kW |
+| Trend, seasonality, unusual months | Regression on monthly kWh (seasonally adjusted from 24 months); calendar-month indices from 12 months |
+| Cost-reduction modules | Efficiency measures reuse the Energy management percentages and end-use split; solar PV, power-factor correction and peak shaving are sized from the data. Costs are indicative and editable |
+| Long-term projection | 5–30 years: demand growth (measured trend unless set), tariff escalation, PV degradation, cumulative net saving, simple payback, NPV, carbon |
+| Infrastructure advice | Recommendations by project stage (design and sizing, procure and build, commission, operate, long term), each tied to a figure from the data |
+| Dashboard and downloads | Key figures, six charts, monthly table, projection table; **PowerPoint summary (.pptx)** and **Excel workbook (.xlsx)**, both written in the browser (open format, no subscription: opens in LibreOffice Impress, OnlyOffice, Google Slides, Keynote or PowerPoint) |
+
+The projection is a scenario, not a forecast, and the module costs are placeholders to be replaced with quotations.
 
 ## Rebuild the workbook
 

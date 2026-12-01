@@ -1406,6 +1406,62 @@ out.layoutChecks = lyFail.length ? lyFail : 'all passed';
   pchk2('csv', /PROGRESS BOARD/.test(csv) && /Deliverable/.test(csv) && /Flag,"?Board/.test(csv.replace(/"/g, '')));
   S = JSON.parse(keep); upgrade(S); view = V0; render();
   out.progressChecks = pF.length ? pF : 'all passed'; }
+// ---------- Meter analysis: readings in, analysis, projection, exports ----------
+{ const mF = []; const mk = (n, ok, info) => { if (!ok) mF.push(n + (info !== undefined ? ' ' + JSON.stringify(info) : '')); };
+  const keep = JSON.stringify(S), V0 = view;
+  mk('numbers', mtrNum('1,234.5') === 1234.5 && mtrNum('0,85') === 0.85 && mtrNum('1.234,5') === 1234.5 && mtrNum('1,234,567') === 1234567 && mtrNum('85%') === 0.85 && mtrNum('0.85 lag') === 0.85 && mtrNum('n/a') === null && mtrNum('') === null);
+  mk('power factor as percent', mtrPf(85) === 0.85 && mtrPf(0.9) === 0.9 && mtrPf(0) === null && mtrPf(250) === null);
+  mk('dates', mtrDate('2025-01-31') === Date.UTC(2025, 0, 31) && mtrDate('31/01/2025') === Date.UTC(2025, 0, 31) && mtrDate('Jan 2025') === Date.UTC(2025, 0, 1) && mtrDate(45688) === Date.UTC(2025, 0, 31) && mtrDate('15-Mar-2024') === Date.UTC(2024, 2, 15) && mtrDate('hello') === null);
+  const sc = mtrCsv('Date;kWh\n2025-01-31;"1.234,5"\n'); mk('semicolon csv with decimal comma', sc.length === 2 && mtrNum(sc[1][1]) === 1234.5, sc);
+  mk('tab csv (pasted from Excel)', mtrCsv('Date\tkWh\n2025-01-31\t100').length === 2 && mtrCsv('Date\tkWh\n2025-01-31\t100')[1][1] === '100');
+  const dt = mtrDetect([['Date', 'kWh', 'Max demand kVA', 'kVAr', 'Power factor', 'Unit cost per kWh']]); const dc = dt.cols;
+  mk('column detection', dc.time === 0 && dc.kwh === 1 && dc.kva === 2 && dc.kvar === 3 && dc.pf === 4 && dc.unit === 5, dc);
+  const cum = [['Date', 'Meter reading kWh', 'kVA', 'Power factor'], ['2025-01-31', 1000000, 300, 0.9], ['2025-02-28', 1060000, 310, 0.9], ['2025-03-31', 1125000, 320, 0.9], ['2025-04-30', 1190000, 320, 0.9], ['2025-05-31', 1250000, 330, 0.9]];
+  const rc = mtrImport(cum, 'cum'); mk('cumulative register is differenced', rc.meta.kind === 'cumulative' && rc.rows.length === 4 && rc.rows[0][1] === 60000 && rc.rows[1][1] === 65000, rc.rows);
+  const ri = mtrImport(cum, 'cum', undefined, 'interval'); mk('reading type can be forced to consumption', ri.meta.kind === 'interval' && ri.rows.length === 5 && ri.rows[0][1] === 1000000);
+  const rr = mtrImport([['Date', 'Meter reading kWh'], ['2025-01-31', 500], ['2025-02-28', 600], ['2025-03-31', 100], ['2025-04-30', 200], ['2025-05-31', 300]], 'roll'); mk('a meter reset is skipped, not counted as negative use', rr.meta.rollovers === 1 && rr.rows.every(r => r[1] == null || r[1] >= 0), rr.rows);
+  const pf = mtrImport([['Month', 'kVA', 'kVAr'], ['2025-01-31', 100, 60], ['2025-02-28', 100, 60]], 'pf'); mk('only kVA and kVAr: power factor derived, no energy claimed', Math.abs(pf.rows[0][5] - 0.8) < 1e-3 && pf.meta.has.pf && !pf.meta.has.kwh && pf.meta.derived.pf === 2, pf.rows[0]);
+  const kw = mtrImport([['Time', 'kW'], ['2025-01-01 00:00', 100], ['2025-01-01 01:00', 120], ['2025-01-01 02:00', 80]], 'kw'); mk('kW at hourly intervals gives kWh and a daily profile', kw.rows[0][1] === 100 && kw.meta.dtH === 1 && kw.prof && kw.prof.kw[1] === 120, [kw.rows[0], kw.meta.dtH]);
+  mk('nothing usable is refused with a clear reason', (() => { try { mtrImport([['Name', 'Colour'], ['a', 'b']], 'x'); return false; } catch (e) { return /column/.test(e.message); } })());
+  // readings on irregular dates are spread over calendar months by days (10 kWh a day throughout)
+  { const ir = mtrImport([['Date', 'Meter reading kWh', 'Reactive kVArh'], ['2025-01-01', 1000, 600], ['2025-02-04', 1350, 810], ['2025-03-04', 1630, 978], ['2025-04-01', 1900, 1140], ['2025-05-01', 2200, 1320]], 'irregular'); S.meter = mtrDefaults(); mtrApply(ir, 'irregular'); const Ci = mtrCalc();
+    mk('irregular reading dates: every calendar month present once and exact', ir.meta.prorated && Ci.months.map(m => m.label).join() === 'Jan 25,Feb 25,Mar 25,Apr 25' && [310, 280, 310, 300].every((v, i) => Math.abs(Ci.months[i].kwh - v) < 1e-6), Ci.months.map(m => [m.label, m.kwh]));
+    mk('annual energy uses the true first-to-last reading span', Math.abs(Ci.A - 3652.5) < 1e-6 && Ci.months.every(m => !m.partial), [Ci.A, Ci.years]);
+    mk('paired kVArh register is differenced with the kWh register', Math.abs(ir.rows.reduce((a, r) => a + (r[4] || 0), 0) - 0.6 * ir.rows.reduce((a, r) => a + (r[1] || 0), 0)) < 1e-6, ir.rows.map(r => [r[1], r[4]])); }
+  { const pt = mtrImport([['Date', 'Meter reading kWh'], ['2025-01-01', 1000], ['2025-02-01', 1310], ['2025-03-01', 1590], ['2025-03-08', 1660]], 'partial'); S.meter = mtrDefaults(); mtrApply(pt, 'partial'); const Cp = mtrCalc(); mk('a part-filled last month is flagged and kept out of the trend base', Cp.months.length === 3 && Cp.months[2].partial && !Cp.months[0].partial && Cp.nMo === 2 && Math.abs(Cp.months[2].kwh - 70) < 1e-6, Cp.months.map(m => [m.label, m.kwh, m.partial])); }
+  // the example flows through the same path as an upload
+  S.meter = mtrDefaults(); view = 'meter'; render(); mk('empty page renders the upload panel', /Upload readings/.test(document.querySelector('#main').innerHTML) && !/Key figures/.test(document.querySelector('#main').innerHTML));
+  mtrAct('mtr-example', {}); const C = mtrCalc(), tot = S.meter.rows.reduce((a, r) => a + r[1], 0);
+  mk('example loaded', C && C.months.length === 24 && Math.abs(C.totKwh - tot) < 1 && C.meta.has.kwh && C.meta.has.pf);
+  mk('power factor and demand', C.pfAvg > 0.78 && C.pfAvg < 0.9 && C.peakKva > 0 && C.lf > 0 && C.lf <= 1 && C.below.length > 0, [C.pfAvg, C.peakKva, C.lf]);
+  mk('trend and seasonality found', C.trend.ok && C.trend.pctYr > 0 && C.trend.pctYr < 0.08 && C.season && C.yoy != null, [C.trend.pctYr, C.yoy]);
+  mk('annual energy = total over the years covered', Math.abs(C.A * C.years - C.totKwh) < 1 && C.years > 1.9 && C.years < 2.1, [C.years]);
+  mk('projection: baseline year equals the metered year', C.proj.length === C.N + 1 && Math.abs(C.proj[0].kwhB - C.A) < 1e-6 && C.proj[0].kwhM === C.proj[0].kwhB && Math.abs(C.proj[0].cum + C.capex) < 1e-6);
+  mk('projection grows with growth and tariff escalation', Math.abs(C.proj[1].kwhB / C.proj[0].kwhB - (1 + C.g)) < 1e-9 && Math.abs(C.proj[1].costB / C.proj[0].costB - (1 + C.g) * (1 + C.esc)) < 1e-9);
+  mk('measures reduce energy and cost in the future', C.proj[C.N].kwhM < C.proj[C.N].kwhB && C.proj[C.N].costM < C.proj[C.N].costB && C.saveYr > 0 && C.capex > 0 && C.payback > 0 && C.payback < C.N);
+  mk('cumulative cash flow adds up', Math.abs(C.proj[C.N].cum - (C.proj.slice(1).reduce((a, p) => a + p.sav, 0) - C.capex)) < 1e-6);
+  const g0 = S.meter.growth; S.meter.growth = 10; S.meter.years = 5; const C5 = mtrCalc(); mk('growth override and horizon', C5.proj.length === 6 && Math.abs(C5.g - 0.1) < 1e-12); S.meter.growth = g0; S.meter.years = 10;
+  S.meter.m.pv = false; S.meter.m.pfc = false; S.meter.m.peak = false; ['led', 'pir', 'bms', 'hrv', 'vsd', 'mt'].forEach(k => { S.meter.m[k] = false; }); const C0 = mtrCalc(); mk('no modules selected: no savings, no investment', C0.capex === 0 && C0.saveYr === 0 && C0.proj[C0.N].costM === C0.proj[C0.N].costB); S.meter.m = mtrDefaults().m;
+  mk('power-factor module sized from the data', C.pfc && C.pfc.bank >= 25 && C.pfc.bank % 25 === 0 && C.pfc.q > 0 && C.pfc.red > 0, C.pfc);
+  mk('infrastructure advice covers the build from design to long term', ['1 · Design', '2 · Procure', '3 · Test', '4 · Operate', '5 · Long'].every(p => C.infra.some(x => x.ph.startsWith(p))) && C.infra.every(x => x.item && x.why && ['High', 'Medium', 'Low'].includes(x.pr)));
+  mk('findings and notes written', C.findings.length >= 5 && C.notes.length >= 1 && C.findings.every(f => ['ok', 'warn', 'bad', 'info'].includes(f[0]) && f[1].length > 20));
+  const h = (render(), document.querySelector('#main').innerHTML); mk('dashboard shows figures, tables and projection', /Key figures/.test(h) && /Month by month/.test(h) && /Cost-reduction modules/.test(h) && /Long-term projection/.test(h) && /Infrastructure recommendations/.test(h) && /PowerPoint summary/.test(h));
+  const ch = mtrChartSet(C, false); mk('charts', ch.length >= 5 && ch.every(c => /^<svg[\s\S]*<\/svg>$/.test(c.svg) && !/NaN|undefined|Infinity/.test(c.svg)), ch.filter(c => /NaN|undefined|Infinity/.test(c.svg)).map(c => c.id));
+  const cx = mtrChartSet(C, true); mk('export charts are self-contained', cx.every(c => /width="\d+" height="\d+"/.test(c.svg) && !/currentColor/.test(c.svg)));
+  const xb = mtrXlsx(C), tb = mtrTemplate(); mk('Excel workbook and template are zip files', xb[0] === 0x50 && xb[1] === 0x4b && tb[0] === 0x50 && tb[1] === 0x4b && xb.length > 5000);
+  let saved = ''; const sv0 = save; save = (n) => { saved += n + ';'; }; mtrAct('dl-mtr-xlsx', {}); mtrAct('mtr-template', {}); save = sv0; mk('downloads are wired', /meter-analysis\.xlsx/.test(saved) && /template\.xlsx/.test(saved), saved);
+  // data without dates, and data without energy
+  S.meter = mtrDefaults(); S.meter.start = '2025-01'; { const r = mtrImport([['kWh'], [100], [110], [120], [130], [140], [150], [160]], 'nodate'); mtrApply(r, 'nodate'); const Cn = mtrCalc(); mk('no date column: months follow the start month', Cn && Cn.meta.noTime && Cn.months[0].label === 'Jan 25' && Cn.months.length === 7 && Math.abs(Cn.totKwh - 910) < 1e-9, Cn && Cn.months.map(m => m.label)); render(); }
+  S.meter = mtrDefaults(); { const r = mtrImport([['Month', 'kVA', 'Power factor'], ['2025-01-31', 200, 0.8], ['2025-02-28', 210, 0.82], ['2025-03-31', 205, 0.81]], 'nokwh'); mtrApply(r, 'nokwh'); const Cn = mtrCalc(); render(); const hn = document.querySelector('#main').innerHTML; mk('no energy column: power factor and demand still analysed, nothing invented', Cn && Cn.totKwh === null && Cn.A === null && Cn.pfAvg > 0.79 && Cn.peakKva === 210 && /Key figures/.test(hn) && !/NaN|undefined/.test(hn), Cn && [Cn.totKwh, Cn.pfAvg]); }
+  S.meter = mtrDefaults(); S.meter.m.pfc = true; { const r = mtrImport([['Date', 'kWh', 'Total cost'], ['2025-01-31', 1000, 300], ['2025-02-28', 1000, 310]], 'bill'); mtrApply(r, 'bill'); const Cn = mtrCalc(); mk('a cost column is used instead of the default tariff', Cn && Math.abs(Cn.totCost - 610) < 1e-9 && Cn.has.cost, Cn && Cn.totCost); }
+  S.meter = mtrDefaults(); S.meter.mult = 2; { const r = mtrImport([['Date', 'kWh'], ['2025-01-31', 1000], ['2025-02-28', 1000]], 'mult'); mtrApply(r, 'mult'); const Cn = mtrCalc(); mk('meter multiplier applies to the readings', Cn && Cn.totKwh === 4000, Cn && Cn.totKwh); }
+  // roles, upgrade of older projects, navigation
+  mk('stage is in the rail after Energy management', VIEWS.findIndex(v => v[0] === 'meter') === VIEWS.findIndex(v => v[0] === 'energy') + 1);
+  mk('energy manager edits it; others view or edit per role', canEdit('meter', 'energy') && canEdit('meter', 'lead') && !canEdit('meter', 'fm') && roleShows('meter', 'design') && roleShows('meter', 'fm'));
+  const old = JSON.parse(keep); delete old.meter; upgrade(old); mk('projects saved before this stage open with defaults', old.meter && old.meter.rows.length === 0 && old.meter.m.pv === true && old.meter.years === 10);
+  mk('guide and help exist', ADV_PAGE.meter && ADV_PAGE.meter[1].length && ADV_PAGE.meter[2].length && ADV_HELP.some(x => x[2] === 'meter'));
+  S = JSON.parse(keep); upgrade(S); MTR_PEND = null; view = V0; render();
+  out.meterChecks = mF.length ? mF : 'all passed'; }
 for (const [k, v] of Object.entries(out)) console.log(k, '=', JSON.stringify(v));
 // make failures visible to scripts and CI (test-app.js sets the exit code)
 globalThis.__TEST_FAILURES = Object.entries(out).filter(([k, v]) => (/Checks$/.test(k) && v !== 'all passed') || (k === 'viewErrors' && v.length) || (k === 'countriesTested' && v !== 94) || (k === 'sweep' && JSON.stringify(v).includes('ERR'))).map(([k]) => k);
