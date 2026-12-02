@@ -28,6 +28,18 @@ Two board stages give an at-a-glance view of the project. Both read the data the
 
 Definitions used on the FM board: SLA = tickets fixed within their priority SLA ÷ tickets judged (contractor-reported SLA when there are no tickets); MTTR = mean hours from raising to completing a ticket; MTBF = units × 365 days ÷ failures in 12 months; availability = units not "Not operating" ÷ units; PPM compliance = planned tasks completed ÷ issued.
 
+## Energy documents (Stage 8, Energy management)
+
+The **Energy management** page opens with an upload area for the documents that already exist. Everything is read in the browser and nothing is uploaded; only the register and the figures read from the files are saved with the project.
+
+| File | What happens |
+|---|---|
+| Utility bills – PDF, Word `.docx`, text | Read for kWh, maximum demand kVA, power factor, total cost and the period date. One row per bill goes into an editable table (a bill uploaded twice is counted once). **Analyse bills** sends the rows to Meter analysis. Text-based PDFs are read (Flate and object streams, fonts decoded through their ToUnicode maps); scans and photos cannot be read, so their figures are typed into a bill row. |
+| Meter readings – Excel `.xlsx`, CSV / TSV | Sent straight to Meter analysis (same reader and column matching as below). |
+| Energy audit reports, tariff or contract documents, network / single-line drawings | Filed in the register with a category. Text of reports is scanned for the opportunities it mentions (LED, BMS, variable-speed drives, solar, power-factor correction, peak demand, heat recovery, metering, tariff, network quality). |
+
+Meter analysis then adds a **Minimum long-term cost reduction** (the floor case: every saving cut by a set percentage, default 30%, no tariff escalation, no demand growth, solar output falling 0.5% a year, full investment charged) and a **Network and power-factor improvement** section (supply capacity released, current and I²R loss reduction, capacitor bank size, annual saving). Both appear in the PowerPoint summary and the Excel workbook.
+
 ## Meter analysis (Stage 8b, after Energy management)
 
 Upload raw meter readings and get an interpretation without entering the rest of the project first. Everything is read and calculated in the browser; nothing is uploaded.

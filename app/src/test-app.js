@@ -22,4 +22,4 @@ const legalErr = legal.flatMap(([f, h]) => !h ? [f + ' missing'] : [
 console.log('legalPages =', JSON.stringify(legalErr.length ? legalErr : 'all passed'));
 if (legalErr.length) failed.push('legalPages');
 // verdict after any asynchronous checks (e.g. saving files) have finished
-setTimeout(() => { if (failed.length) { console.error('TESTS FAILED:', failed.join(', ')); process.exitCode = 1; } else console.log('ALL TESTS PASSED'); }, 50);
+setTimeout(() => { if (failed.length) { console.error('TESTS FAILED:', failed.join(', ')); process.exitCode = 1; } else console.log('ALL TESTS PASSED'); }, 2500); // long enough for the asynchronous file checks

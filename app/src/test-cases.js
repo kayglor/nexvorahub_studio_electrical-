@@ -1462,6 +1462,85 @@ out.layoutChecks = lyFail.length ? lyFail : 'all passed';
   mk('guide and help exist', ADV_PAGE.meter && ADV_PAGE.meter[1].length && ADV_PAGE.meter[2].length && ADV_HELP.some(x => x[2] === 'meter'));
   S = JSON.parse(keep); upgrade(S); MTR_PEND = null; view = V0; render();
   out.meterChecks = mF.length ? mF : 'all passed'; }
+// ---- Energy documents, minimum long-term case, network improvement ----
+{ const eF = [], ek = (n, ok, info) => { if (!ok) eF.push(n + (info !== undefined ? ' ' + JSON.stringify(info) : '')); };
+  const V1 = view, S1 = S; S = JSON.parse(JSON.stringify(S1)); upgrade(S);
+  ek('projects saved before this feature open with empty document and bill lists', Array.isArray(S.edocs) && Array.isArray(S.ebills) && S.edocs.length === 0);
+  // reading bills from text
+  const b1 = endocParseBill('Acme Power plc\nBilling period: 01 Jan 2025 to 31 Jan 2025\nSupply capacity 100 kVA\nTotal electricity used 12,450 kWh\nMaximum demand 62 kVA\nPower factor 0.82\nUnit rate £0.2450/kWh\nVAT 20%\nTotal amount due £3,412.50\n');
+  ek('bill: energy', b1.kwh === 12450, b1); ek('bill: maximum demand, not the supply capacity', b1.kva === 62, b1); ek('bill: power factor', b1.pf === 0.82, b1); ek('bill: total amount due', b1.cost === 3412.5, b1); ek('bill: period end date', b1.date === '2025-01-31', b1);
+  const b2 = endocParseBill('INVOICE\nInvoice date: 2025-02-28\nUnits consumed 9 800 kWh\nPeak demand: 55,5 kVA\nCos φ 0,91\nTotal due: ₦ 1,250,000.00');
+  ek('bill: spaced thousands, comma decimals, cos φ and naira', b2.kwh === 9800 && b2.kva === 55.5 && b2.pf === 0.91 && b2.cost === 1250000 && b2.date === '2025-02-28' && b2.cur === '₦', b2);
+  const b3 = endocParseBill('Statement for March 2025. Thank you for your custom.'); ek('text with no energy figures finds nothing', !b3.found.length, b3);
+  ek('month and year alone gives the month end', endocParseBill('Reading date: March 2025\nUsage 1000 kWh').date === '2025-03-31');
+  ek('opportunities mentioned in text are tagged', endocTags('Install LED lighting and variable speed drives; correct the power factor with capacitors; consider solar PV.').join() === 'LED lighting and controls,Variable-speed drives,Solar PV,Power-factor correction');
+  // minimum long-term case and network figures, from the example data
+  S.meter = mtrDefaults(); mtrAct('mtr-example', {}); { const Cx = mtrCalc(), mc = Cx.minCase;
+    ek('minimum case exists with the default 30% cut', mc && Math.abs(mc.hair - 0.3) < 1e-12 && Cx.proj[1].savMin > 0, mc);
+    ek('minimum case is below the base case in every year', Cx.proj.every((p, i) => !i || (p.savMin <= p.sav + 1e-9 && p.cumMin <= p.cum + 1e-9)));
+    ek('minimum case: year one saves 70% of the model year-one saving with no growth', Math.abs(mc.sav1 - Cx.saveYr * 0.7 * (1 - 0) ) < Cx.saveYr * 0.05, [mc.sav1, Cx.saveYr]);
+    ek('minimum case is charged the whole investment', Math.abs(Cx.proj[0].cumMin + Cx.capex) < 1e-6);
+    S.meter.growth = 0; S.meter.esc = 0; S.meter.minHair = 0; const Cz = mtrCalc(); ek('with no cut, no growth and no tariff rise the minimum case equals the base case', Math.abs(Cz.minCase.cumN - Cz.proj[Cz.N].cum) < 1e-6 && Math.abs(Cz.minCase.npv - Cz.npv) < 1e-6, [Cz.minCase.cumN, Cz.proj[Cz.N].cum]);
+    S.meter.minHair = 500; ek('the cut is limited to 90%', Math.abs(mtrCalc().minCase.hair - 0.9) < 1e-12);
+    S.meter.minHair = 30; S.meter.growth = ''; S.meter.esc = 5;
+    const nt = mtrCalc().net, pT = Math.max(Cx.tgt, Cx.pfAvg);
+    ek('network: current and loss reduction follow the power factor', nt && !nt.ok && Math.abs(nt.curRed - (1 - Cx.pfAvg / pT)) < 1e-12 && Math.abs(nt.lossRed - (1 - Math.pow(Cx.pfAvg / pT, 2))) < 1e-12 && nt.rel > 0 && nt.kvaA < nt.kvaB, nt);
+    ek('network: capacitor kVAr matches the correction needed', Cx.pfc && nt.q > 0 && nt.bank >= nt.q - 1e-9, [nt.q, Cx.pfc && Cx.pfc.bank]);
+    const hi = mtrImport([['Date', 'kWh', 'kVA', 'Power factor'], ['2025-01-31', 1000, 2, 0.97], ['2025-02-28', 1000, 2, 0.97]], 'hi'); S.meter = mtrDefaults(); mtrApply(hi, 'hi'); ek('network: a site already on target needs no correction and says so', mtrCalc().net.ok && mtrCalc().net.rel === 0);
+    S.meter = mtrDefaults(); mtrAct('mtr-example', {}); view = 'meter'; render(); const mh = document.querySelector('#main').innerHTML;
+    ek('meter page shows the minimum case and the network section', /Minimum long-term cost reduction/.test(mh) && /Network and power-factor improvement/.test(mh) && /Saving, minimum case/.test(mh)); }
+  // the document environment page
+  view = 'energy'; render(); { const h = document.querySelector('#main').innerHTML; ek('energy page has the document upload environment', /Energy documents/.test(h) && /id="endocIn"/.test(h) && /endoc-drop/.test(h) && /multiple/.test(h) && /data-act="endoc-bills"/.test(h)); }
+  S.ebills.push({ id: 'b1', doc: '', date: '2025-01-31', kwh: 1000, kva: 5, pf: 0.9, cost: 250 }); render(); ek('typed bill rows are shown for editing', /data-arr="ebills"/.test(document.querySelector('#main').innerHTML));
+  S.ebills = []; S = S1; view = V1;
+  out.endocChecks = eF.length ? eF : 'all passed';
+  // files: PDF text (plain and Flate with a ToUnicode map), Word, CSV and the whole ingest path
+  (async () => {
+    const aF = [], ak = (n, ok, info) => { if (!ok) aF.push(n + (info !== undefined ? ' ' + JSON.stringify(info) : '')); }, S0 = S, V0b = view;
+    try {
+      const deflate = async u8 => { const cs = new CompressionStream('deflate'), w = cs.writable.getWriter(); w.write(u8); w.close(); return new Uint8Array(await new Response(cs.readable).arrayBuffer()); };
+      const cat = arr => { let n = 0; arr.forEach(a => n += a.length); const o = new Uint8Array(n); let p = 0; arr.forEach(a => { o.set(a, p); p += a.length; }); return o; };
+      const mkPdf = async (lines, mode) => {
+        const parts = [endocBytes('%PDF-1.5\n')], obj = (n, d, data) => { parts.push(endocBytes(`${n} 0 obj\n${d}\n`)); if (data) { parts.push(endocBytes('stream\n'), data, endocBytes('\nendstream\n')); } parts.push(endocBytes('endobj\n')); };
+        let content, cmap = null;
+        if (mode === 'hex') { const chars = [...new Set(lines.join(''))], code = ch => (ch.charCodeAt(0) + 100).toString(16).padStart(4, '0').toUpperCase(); content = 'BT /F1 12 Tf 72 700 Td ' + lines.map((l, i) => (i ? '0 -14 Td ' : '') + '[<' + [...l].map(code).join('') + '>] TJ').join(' ') + ' ET'; cmap = '/CIDInit /ProcSet findresource begin 12 dict begin begincmap /CMapName /Adobe-Identity-UCS def /CMapType 2 def 1 begincodespacerange <0000> <FFFF> endcodespacerange ' + chars.length + ' beginbfchar ' + chars.map(ch => `<${code(ch)}> <${ch.charCodeAt(0).toString(16).padStart(4, '0').toUpperCase()}>`).join(' ') + ' endbfchar endcmap CMapName currentdict /CMap defineresource pop end end'; }
+        else content = 'BT /F1 12 Tf 72 700 Td ' + lines.map((l, i) => (i ? '0 -14 Td ' : '') + '(' + l.replace(/[()\\]/g, '\\$&') + ') Tj').join(' ') + ' ET';
+        const cb = mode === 'hex' ? await deflate(endocBytes(content)) : endocBytes(content);
+        obj(1, '<< /Type /Catalog /Pages 2 0 R >>'); obj(2, '<< /Type /Pages /Kids [3 0 R] /Count 1 >>');
+        if (mode === 'objstm') { const d3 = '<< /Type /Page /Parent 2 0 R /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>', d4 = '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>', hd = `3 0 4 ${d3.length + 1} `, z = await deflate(endocBytes(hd + d3 + ' ' + d4)); obj(7, `<< /Type /ObjStm /N 2 /First ${hd.length} /Length ${z.length} /Filter /FlateDecode >>`, z); }
+        else { obj(3, '<< /Type /Page /Parent 2 0 R /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>');
+        obj(4, mode === 'hex' ? '<< /Type /Font /Subtype /Type0 /BaseFont /Test /Encoding /Identity-H /ToUnicode 6 0 R >>' : '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>'); }
+        obj(5, `<< /Length ${cb.length}${mode === 'hex' ? ' /Filter /FlateDecode' : ''} >>`, cb); if (cmap) { const zb = await deflate(endocBytes(cmap)); obj(6, `<< /Length ${zb.length} /Filter /FlateDecode >>`, zb); }
+        parts.push(endocBytes('trailer\n<< /Root 1 0 R >>\n%%EOF\n')); return cat(parts);
+      };
+      const lines = ['Billing period: 01/02/2025 to 28/02/2025', 'Total electricity used 11,200 kWh', 'Maximum demand 58 kVA (supply capacity 100 kVA)', 'Power factor 0.84', 'Total amount due GBP 3,010.00'];
+      for (const mode of ['plain', 'hex', 'objstm']) { const t = await endocPdfText((await mkPdf(lines, mode)).buffer), b = endocParseBill(t); ak(`pdf ${mode}: text and bill figures read`, b.kwh === 11200 && b.kva === 58 && b.pf === 0.84 && b.cost === 3010 && b.date === '2025-02-28', [t.slice(0, 160), b]); }
+      ak('a move along the line continues the word, a new line breaks it', endocContent('BT /F1 12 Tf (T) Tj 8 0 Td (otal) Tj 0 -14 Td (kWh) Tj ET', () => null).trim() === 'Total\nkWh');
+      ak('plain pdf keeps escaped brackets', /\(x\)/.test(await endocPdfText((await mkPdf(['Note (x) kWh total 5 kWh figure here'], 'plain')).buffer)));
+      try { await endocPdfText(new TextEncoder().encode('hello world').buffer); ak('a non-PDF is refused', false); } catch (e) { ak('a non-PDF is refused with a reason', /not a PDF/.test(e.message)); }
+      try { await endocPdfText((await mkPdf([''], 'plain')).buffer); ak('a PDF with no text is refused', false); } catch (e) { ak('a PDF with no text says so', /no readable text/.test(e.message)); }
+      const fake = (name, c) => { const b = typeof c === 'string' ? new TextEncoder().encode(c) : c; return { name, size: b.length, text: async () => new TextDecoder().decode(b), arrayBuffer: async () => b.buffer.slice(b.byteOffset, b.byteOffset + b.length) }; };
+      S = JSON.parse(JSON.stringify(S0)); upgrade(S); S.meter = mtrDefaults(); view = 'energy';
+      const months = [['2025-01-31', 12450, 62, 0.82, 3412.5], ['2025-02-28', 11200, 58, 0.84, 3010], ['2025-03-31', 11900, 60, 0.83, 3250]];
+      for (const m of months) { const ls = [`Billing period: 01/${m[0].slice(5, 7)}/2025 to ${m[0].slice(8)}/${m[0].slice(5, 7)}/2025`, `Total electricity used ${m[1].toLocaleString('en-GB')} kWh`, `Maximum demand ${m[2]} kVA`, `Power factor ${m[3]}`, `Total amount due GBP ${m[4].toFixed(2)}`]; await endocIngest(fake(`bill-${m[0].slice(0, 7)}.pdf`, await mkPdf(ls, m[0] === '2025-02-28' ? 'hex' : 'plain'))); }
+      ak('a bill is not tagged with opportunities', S.edocs.every(d => !d.tags.length));
+      ak('three pdf bills become three editable rows', S.edocs.length === 3 && S.ebills.length === 3 && S.edocs.every(d => d.kind === 'bill' && d.cat === 'Utility bill'), S.edocs.map(d => [d.kind, d.st]));
+      ak('bill rows hold the figures', S.ebills.map(b => [b.date, b.kwh, b.kva, b.pf, b.cost].join()).join('|') === months.map(m => m.join()).join('|'), S.ebills);
+      endocAct('endoc-bills', {}); const Cb = mtrCalc(); ak('bills flow into Meter analysis', Cb && Cb.months.length === 3 && Math.abs(Cb.totKwh - 35550) < 1e-6 && Math.abs(Cb.totCost - 9672.5) < 1e-6 && Cb.has.pf && Cb.peakKva === 62, Cb && [Cb.months.length, Cb.totKwh, Cb.totCost, Cb.peakKva]);
+      const nb = S.ebills.length; await endocIngest(fake('single-line-diagram.dwg', new Uint8Array(10))); ak('a drawing is filed in the register without bill rows', S.edocs.length === 4 && S.ebills.length === nb && S.edocs[3].cat === 'Network or single-line diagram' && S.edocs[3].kind === 'ref', S.edocs[3]);
+      await endocIngest(fake('energy-audit-report.txt', 'Findings: replace fluorescent fittings with LED lighting. Install variable speed drives on the chilled-water pumps. Power factor is low; fit capacitors. Peak demand and the tariff should be reviewed.')); const au = S.edocs[4]; ak('an audit report is filed and its opportunities listed', au.cat === 'Energy audit or report' && au.kind === 'ref' && au.tags.includes('LED lighting and controls') && au.tags.includes('Variable-speed drives') && au.tags.includes('Power-factor correction'), au);
+      await endocIngest(fake('meter-readings.csv', 'Date,kWh,kVA,Power factor\n2025-01-31,5000,30,0.9\n2025-02-28,5100,31,0.91\n2025-03-31,4900,29,0.92\n')); const mrd = S.edocs[5]; ak('a csv of readings goes straight to Meter analysis', mrd.kind === 'meter' && mrd.cat === 'Meter data' && S.meter.rows.length === 3 && Math.abs(mtrCalc().totKwh - 15000) < 1e-6, mrd);
+      await endocIngest(fake('broken.pdf', 'not really a pdf')); ak('an unreadable file is kept with the reason', S.edocs[6].kind === 'ref' && /not a PDF/.test(S.edocs[6].st), S.edocs[6]);
+      render(); const h = document.querySelector('#main').innerHTML; ak('register page lists documents, bill rows and opportunities', /bill-2025-01\.pdf/.test(h) && /broken\.pdf/.test(h) && /Opportunities your documents already point to/.test(h) && /Analyse 3 bills/.test(h));
+      { const n0 = endocBillTable().length; S.ebills.push({ ...S.ebills[0], id: 'dupe' }); ak('the same bill uploaded twice is counted once', endocBillTable().length === n0 && /same period as an earlier row/.test((render(), document.querySelector('#main').innerHTML))); S.ebills.pop(); }
+      endocAct('endoc-del', { dataset: { i: '0' } }); ak('removing a bill document removes its bill row', S.edocs.length === 6 && S.ebills.length === 2 && !S.ebills.some(b => b.date === '2025-01-31'));
+      const dx = await (async () => { try { await endocDocxText(new TextEncoder().encode('nope').buffer); return false; } catch (e) { return /\.xlsx|docx/.test(e.message); } })(); ak('a non-Word file is refused as .docx', dx);
+    } catch (e) { aF.push('threw ' + (e && e.stack ? e.stack.split('\n').slice(0, 3).join(' | ') : e)); }
+    finally { S = S0; view = V0b; }
+    console.log('endocFileChecks =', JSON.stringify(aF.length ? aF : 'all passed'));
+    if (aF.length) (globalThis.__TEST_FAILURES = globalThis.__TEST_FAILURES || []).push('endocFileChecks');
+  })();
+}
 for (const [k, v] of Object.entries(out)) console.log(k, '=', JSON.stringify(v));
 // make failures visible to scripts and CI (test-app.js sets the exit code)
 globalThis.__TEST_FAILURES = Object.entries(out).filter(([k, v]) => (/Checks$/.test(k) && v !== 'all passed') || (k === 'viewErrors' && v.length) || (k === 'countriesTested' && v !== 94) || (k === 'sweep' && JSON.stringify(v).includes('ERR'))).map(([k]) => k);
