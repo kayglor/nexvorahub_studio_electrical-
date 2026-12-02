@@ -29,7 +29,7 @@ fs.writeFileSync(out, page.replace('/*VIDEO_EMBED*/null', () => vEmb));
 console.log('written', out, fs.statSync(out).size, 'bytes');
 
 const reset = ':root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px/1.4 system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}';
-const site = `<!doctype html>
+let site = `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -42,8 +42,19 @@ ${page}
 </body>
 </html>
 `;
+// Content-Security-Policy for the website: the one inline script is allowed by its hash, so no other inline script can run
+const scripts = [...site.matchAll(/<script>([\s\S]*?)<\/script>/g)]; if (scripts.length !== 1) throw new Error('expected exactly one executable inline script, found ' + scripts.length);
+const scriptHash = "'sha256-" + require('crypto').createHash('sha256').update(scripts[0][1], 'utf8').digest('base64') + "'";
+if (!site.includes("script-src 'unsafe-inline'")) throw new Error('script-src marker not found');
+site = site.replace("script-src 'unsafe-inline'", 'script-src ' + scriptHash);
+// a Content-Security-Policy meta only counts inside <head>: move it (and the referrer policy) there from the page body
+const secMeta = [...site.matchAll(/<meta (?:http-equiv="Content-Security-Policy"|name="referrer")[^>]*>\n?/g)].map(x => x[0]); if (secMeta.length !== 2) throw new Error('expected the CSP and referrer meta tags, found ' + secMeta.length);
+secMeta.forEach(x => { site = site.replace(x, ''); });
+site = site.replace('<meta charset="utf-8">\n', m => m + secMeta.map(x => x.trim() + '\n').join(''));
 const siteDir = path.join(__dirname, '..', '..', 'site');
 fs.mkdirSync(siteDir, { recursive: true });
 const siteOut = path.join(siteDir, 'index.html');
 fs.writeFileSync(siteOut, site);
 console.log('written', siteOut, fs.statSync(siteOut).size, 'bytes');
+
+const hdrFile = path.join(siteDir, '_headers'); if (fs.existsSync(hdrFile)) fs.writeFileSync(hdrFile, fs.readFileSync(hdrFile, 'utf8').replace(/script-src [^;]*;/, 'script-src ' + scriptHash + ';').replace(/style-src [^;]*;/, "style-src 'self' 'unsafe-inline';").replace(/font-src [^;]*;/, "font-src 'self';"));
