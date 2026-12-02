@@ -1507,6 +1507,7 @@ out.layoutChecks = lyFail.length ? lyFail : 'all passed';
     ek('workbook builds with the sections sheet', (() => { const x = mtrXlsx(Cs), t = endocBin(x); return t.slice(0, 2) === 'PK' && /xl\/worksheets\/sheet3\.xml/.test(t); })());
     ek('repeating month numbers with no year and no meter id are refused', (() => { try { mtrImport([['Month', 'kWh'], [1, 10], [2, 11], [1, 12], [2, 13]], 'x'); return false; } catch (e) { return /repeat/.test(e.message); } })());
     ek('a plain single-meter file is unaffected', (() => { const r = mtrImport([['Date', 'kWh'], ['2025-01-31', 10], ['2025-02-28', 12]], 'p'); return !r.sub && r.rows.length === 2 && r.meta.monthYear === null; })());
+    { let pt = null; const w0 = window.print; window.print = () => { pt = document.title; }; mtrApply(rs, 'hospital'); mtrAct('dl-mtr-pdf', {}); window.print = w0; ek('Report as PDF prints the meter analysis', pt && /-energy-analysis-report$/.test(pt) && view === 'meter' && /dl-mtr-pdf/.test(document.querySelector('#main').innerHTML), pt); }
     S.meter = mtrDefaults(); }
   // the document environment page
   view = 'energy'; render(); { const h = document.querySelector('#main').innerHTML; ek('energy page has the document upload environment', /Energy documents/.test(h) && /id="endocIn"/.test(h) && /endoc-drop/.test(h) && /multiple/.test(h) && /data-act="endoc-bills"/.test(h)); }
