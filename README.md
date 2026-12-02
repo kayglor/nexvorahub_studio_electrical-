@@ -100,3 +100,6 @@ The licence check runs in the browser, so it is a convenience gate rather than s
 ## Important
 
 Load densities, regional factors, demand factors, code unit loads and cable ratings are indicative engineering defaults. Verify them against the edition of each standard adopted locally before issuing a design. Canadian (CEC) basic loads are placeholders. Cable ratings are BS 7671 Appendix 4 copper values; use local tables for NEC, CEC and AS/NZS projects. The outputs support, and do not replace, design verification and certification by a competent person.
+
+### Several meters in one file, and the executive summary (Meter analysis)
+A file with a Meter ID column (for example the hospital smart-meter sheet: 10 sections × 12 months, month numbers without a year, headings with underscores) is read as follows: every meter is kept, the site is the sum of the meters month by month, and each meter gets its own power factor, capacitor size (to the target, rounded up to 25 kVAr steps), released kVA and I²R loss cut (sections table, deck slides, workbook sheet "Sections"). The end-use split for the savings modules is taken from the HVAC and pump/water meters. With under 24 months of data the fitted slope is not used as growth (it is the seasonal cycle); 2% a year is assumed. "Executive summary (Word)" downloads a two-page .docx. Not yet pushed to GitHub.
