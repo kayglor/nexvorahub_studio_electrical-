@@ -1508,6 +1508,12 @@ out.layoutChecks = lyFail.length ? lyFail : 'all passed';
     ek('repeating month numbers with no year and no meter id are refused', (() => { try { mtrImport([['Month', 'kWh'], [1, 10], [2, 11], [1, 12], [2, 13]], 'x'); return false; } catch (e) { return /repeat/.test(e.message); } })());
     ek('a plain single-meter file is unaffected', (() => { const r = mtrImport([['Date', 'kWh'], ['2025-01-31', 10], ['2025-02-28', 12]], 'p'); return !r.sub && r.rows.length === 2 && r.meta.monthYear === null; })());
     { let pt = null; const w0 = window.print; window.print = () => { pt = document.title; }; mtrApply(rs, 'hospital'); mtrAct('dl-mtr-pdf', {}); window.print = w0; ek('Report as PDF prints the meter analysis', pt && /-energy-analysis-report$/.test(pt) && view === 'meter' && /dl-mtr-pdf/.test(document.querySelector('#main').innerHTML), pt); }
+    { const pr = mtrImport([['Date', 'kWh', 'Power factor', 'Cost NGN'], ['2025-01-31', 1000, 0.9, 120000], ['2025-02-28', 1000, 0.9, 120000]], 'priced'); S.meter = mtrDefaults(); mtrApply(pr, 'priced'); const Cp = mtrCalc();
+      ek('prices come from the file: unit cost and currency are read from it', Cp.priceSrc === 'file' && Cp.cur === 'NGN' && Math.abs(Cp.uE - 120) < 1e-9 && !Cp.findings.some(f => /No prices/.test(f[1])), [Cp.priceSrc, Cp.cur, Cp.uE]);
+      const np = mtrImport([['Date', 'kWh'], ['2025-01-31', 1000], ['2025-02-28', 1000]], 'unpriced'); S.meter = mtrDefaults(); mtrApply(np, 'unpriced'); const Cn2 = mtrCalc();
+      ek('no price in the file: placeholder is flagged as indicative', Cn2.priceSrc === 'default' && Cn2.findings.some(f => f[0] === 'warn' && /No prices in the data/.test(f[1])), Cn2.priceSrc);
+      S.meter.tariff = 0.4; S.meter.currency = 'ngn'; const Ce = mtrCalc(); ek('typed tariff and currency replace the placeholder', Ce.priceSrc === 'entered' && Ce.cur === 'NGN' && Ce.tariff === 0.4 && !Ce.findings.some(f => /No prices in the data/.test(f[1])));
+      const w0 = S.project.basis; S.project.basis = '<img src=x onerror=1>'; view = 'area'; render(); ek('project text is escaped on the area page', !/<img src=x/.test(document.querySelector('#main').innerHTML)); S.project.basis = w0; }
     S.meter = mtrDefaults(); }
   // the document environment page
   view = 'energy'; render(); { const h = document.querySelector('#main').innerHTML; ek('energy page has the document upload environment', /Energy documents/.test(h) && /id="endocIn"/.test(h) && /endoc-drop/.test(h) && /multiple/.test(h) && /data-act="endoc-bills"/.test(h)); }
