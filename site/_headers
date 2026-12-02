@@ -1,7 +1,7 @@
 # Response headers for Cloudflare Pages (GitHub Pages ignores this file).
 # The app is one self-contained page: inline script/style are required; it fetches only the Lemon Squeezy licence API.
 /*
-  Content-Security-Policy: default-src 'self'; script-src 'sha256-YV495LwCZqqnxM+YyeUPsFwXfbWpumQLSlK7GEqrJ38='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://api.lemonsqueezy.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'
+  Content-Security-Policy: default-src 'self'; script-src 'sha256-4IGsrzxaVUNu0GodiibJRg1B3f9fELsKPLv+wGRZXyA='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://api.lemonsqueezy.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'
   X-Content-Type-Options: nosniff
   X-Frame-Options: DENY
   Referrer-Policy: strict-origin-when-cross-origin
