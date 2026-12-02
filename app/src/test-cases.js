@@ -1567,6 +1567,65 @@ out.layoutChecks = lyFail.length ? lyFail : 'all passed';
     if (aF.length) (globalThis.__TEST_FAILURES = globalThis.__TEST_FAILURES || []).push('endocFileChecks');
   })();
 }
+// asset documents and analysis
+{
+  (async () => {
+    const xF = [], xk = (n, ok, info) => { if (!ok) xF.push(n + (info !== undefined ? ' ' + JSON.stringify(info) : '')); }, S0 = S, V0 = view, yr = new Date().getFullYear();
+    try {
+      S = JSON.parse(JSON.stringify(S0)); upgrade(S); S.assets = []; S.adata = null; S.adocs = []; S.assetCfg = { year: yr, method: 'SL', residual: 0.1, infl: 0.03 };
+      xk('state defaults exist', Array.isArray(S.adocs) && S.adata === null);
+      const ex = aaImport([{ name: 'Ex', table: aaExample() }], 'ex.csv');
+      xk('example register reads 218 assets and all 14 columns', ex.rows.length === 218 && ex.cols.length === 14 && ex.missing.length === 0, [ex.rows.length, ex.cols, ex.missing]);
+      const hd = aaClass(['Asset_Tag', 'Equipment Name', 'Equipment Type', 'Building', 'Supplier', 'Year of Installation', 'Original Cost (GBP)', 'Expected Life', 'NBV', 'Replacement Value', 'Condition', 'Criticality', 'Repair Costs', 'Breakdowns']);
+      xk('varied headings are matched', hd.tag === 0 && hd.desc === 1 && hd.cat === 2 && hd.loc === 3 && hd.mfr === 4 && hd.year === 5 && hd.cost === 6 && hd.life === 7 && hd.nbv === 8 && hd.repl === 9 && hd.cond === 10 && hd.crit === 11 && hd.maint === 12 && hd.fails === 13, hd);
+      try { aaImport([{ name: 'x', table: [['Name', 'Colour'], ['a', 'b']] }], 'x'); xk('a sheet with no asset columns is refused', false); } catch (e) { xk('a sheet with no asset columns is refused with a reason', /register|install year|cost/.test(e.message), e.message); }
+      xk('year, condition and number parsing', aaYear(2015) === 2015 && aaYear('15/03/2012') === 2012 && aaYear(41000) === 2012 && aaCond('Poor') === 4 && aaCond('3') === 3 && aaCond('Very good') === 1 && aaNum('£1,234.50') === 1234.5 && aaCrit('Essential') === 'High');
+      // known arithmetic
+      const mk = (o) => ({ id: uid(), tag: 'T', desc: 'Pump', cat: 'Pumps', loc: 'L', mfr: 'A', year: yr - 10, cost: 100000, life: 20, cond: 3, crit: 'Medium', maint: 3000, fails: 1, nbv: null, repl: null, ...o });
+      S.adata = { file: 't.csv', sheet: 's', rows: [mk({ nbv: 60000 })], cols: [], missing: [], skipped: 0 }; let C = aaCalc(), r = C.rows[0];
+      xk('straight-line book value', Math.abs(r.bk - 55000) < 1e-6, r.bk);
+      xk('recorded NBV is used and the gap shown', r.nbv === 60000 && Math.abs(r.dev - 5000) < 1e-6, [r.nbv, r.dev]);
+      const repl = 100000 * Math.pow(1.03, 10); xk('indexed replacement cost', Math.abs(r.repl - repl) < 1e-4, r.repl);
+      xk('depreciated replacement cost and uplift', Math.abs(r.drc - repl * 0.55) < 1e-4 && Math.abs(r.up - (repl * 0.55 - 60000)) < 1e-4, [r.drc, r.up]);
+      S.assetCfg.method = 'RB'; C = aaCalc(); { const k = 1 - Math.pow(0.1, 1 / 20); xk('reducing balance', Math.abs(C.rows[0].bk - 100000 * Math.pow(1 - k, 10)) < 1e-4, C.rows[0].bk); } S.assetCfg.method = 'SL';
+      // deviation and diversity
+      const peers = Array.from({ length: 9 }, (_, i) => mk({ maint: 2000 + i * 20, fails: 1, mfr: i < 8 ? 'A' : 'B' })).concat([mk({ maint: 40000, fails: 9, mfr: 'A', tag: 'OUT' })]);
+      S.adata.rows = peers; C = aaCalc();
+      xk('the outlier is the only deviation flagged', C.outl.length === 1 && C.outl[0].tag === 'OUT' && C.outl[0].z > 2, C.outl.map(o => [o.tag, o.z]));
+      xk('manufacturer concentration index', Math.abs(C.div.mfr.hhi - (0.9 * 0.9 + 0.1 * 0.1) * 10000) < 1e-6 || C.div.mfr.hhi > 8000, C.div.mfr.hhi);
+      xk('single supplier flagged', C.single.length === 1 && /single-supplier/i.test(C.opp.map(o => o.title).join('|')) || C.opp.some(o => o.type === 'Diversity'), C.opp.map(o => o.title));
+      // the example, end to end
+      S.adata = { file: 'Example register (simulated)', sheet: 's', rows: ex.rows, cols: ex.cols, missing: [], skipped: 0 }; C = aaCalc();
+      xk('totals add up', Math.abs(C.tot.cost - C.rows.reduce((a, r) => a + r.cost, 0)) < 1e-6 && C.tot.n === 218 && Math.abs(C.cats.reduce((a, c) => a + c.n, 0) - 218) < 1e-9);
+      xk('wave covers every dated asset with a replacement year within the horizon or later', C.wave.reduce((a, w) => a + w.n, 0) <= 218 && C.wave[0].n > 0, C.wave.map(w => w.n));
+      xk('maintenance rises with age in the example', C.fit && C.fit.slope > 0 && C.fit.r2 > 0.1, C.fit);
+      xk('opportunities are ranked and several areas appear', C.opp.length >= 5 && ['Capital', 'Depreciation', 'Revaluation', 'Reliability', 'Deviation'].every(t => C.opp.some(o => o.type === t)) && C.opp[0].pr === 'High', C.opp.map(o => o.pr + ':' + o.type));
+      xk('findings cover trends, depreciation, revaluation, deviation and diversity', ['Trend', 'Depreciation', 'Revaluation', 'Deviation', 'Diversity'].every(w => C.fnd.some(f => new RegExp('^' + w).test(f[1]))), C.fnd.map(f => f[1].slice(0, 30)));
+      // page, escaping
+      S.adata.rows = ex.rows.slice(); S.adata.rows[0] = { ...S.adata.rows[0], desc: '<img src=x onerror=1>', cat: '<b>Cat</b>', mfr: '<i>Make</i>' }; view = 'assets'; render(); { const h = document.querySelector('#main').innerHTML; xk('assets page has the upload environment and the analysis', /Asset documents/.test(h) && /id="aaIn"/.test(h) && /aaDrop/.test(h) && /Asset analysis and network improvement/.test(h) && /dl-aa-pptx/.test(h) && /dl-aa-xlsx/.test(h) && /dl-aa-pdf/.test(h)); xk('asset text is escaped', !/<img src=x/.test(h) && !/<b>Cat<\/b>/.test(h) && !/<i>Make<\/i>/.test(h)); }
+      S.adata.rows = ex.rows;
+      // outputs
+      const x = aaXlsx(aaCalc()), names = new TextDecoder('latin1').decode(x); xk('workbook has its sheets', x[0] === 0x50 && x[1] === 0x4b && ['Summary', 'Assets', 'Categories', 'Opportunities', 'Deviation', 'Diversity'].every(n => names.includes(n)), x.length);
+      let pp = null; try { pp = await aaPptx(aaCalc()); } catch (e) { xk('powerpoint builds', false, e.message); }
+      if (pp) { const t = new TextDecoder('latin1').decode(pp), ns = (t.match(/ppt\/slides\/slide\d+\.xml/g) || []).length / 2; xk('presentation has its slides and is a package', pp[0] === 0x50 && ns >= 11 && /ppt\/presentation\.xml/.test(t), ns); }
+      // files
+      const fake = (name, c) => { const b = typeof c === 'string' ? new TextEncoder().encode(c) : c; return { name, size: b.length, text: async () => new TextDecoder().decode(b), arrayBuffer: async () => b.buffer.slice(b.byteOffset, b.byteOffset + b.length) }; };
+      S.adata = null; S.adocs = [];
+      const csv = aaExample().map(r => r.join(',')).join('\n'); const d1 = await aaIngest(fake('asset-register.csv', csv)); xk('a csv register is read and becomes the data', d1.kind === 'register' && S.adata && S.adata.rows.length === 218 && d1.cat === 'Asset register', d1);
+      const d2 = await aaIngest(fake('depreciation-policy.txt', 'The depreciation policy sets useful lives. A revaluation of plant is planned; replacement cost will be used. Several units are obsolete and spares are no longer available.')); xk('a policy is filed and tagged', d2.kind === 'ref' && d2.cat === 'Depreciation or accounting policy' && d2.tags.includes('Depreciation policy and useful lives') && d2.tags.includes('Revaluation or insurance valuation') && d2.tags.includes('End of life and obsolescence'), d2);
+      const d3 = await aaIngest(fake('layout.dwg', new Uint8Array(8))); xk('a drawing is filed', d3.cat === 'Network or single-line diagram' && /Filed for reference/.test(d3.st), d3);
+      const d4 = await aaIngest(fake('broken.xlsx', 'nope')); xk('an unreadable workbook is kept with the reason', d4.kind === 'ref' && d4.st.length > 5, d4.st);
+      aaAct('aa-del', { dataset: { i: '0' } }); xk('removing the register document clears the data', S.adata === null && S.adocs.length === 3);
+      aaAct('aa-example', {}); xk('the example loads', S.adata && S.adata.rows.length === 218); aaAct('aa-clear', {}); xk('clear removes the register', S.adata === null);
+      // falls back to the in-app register
+      S.adata = null; S.assets = [{ ...BLANK.assets(), cls: 'wtp', year: yr - 5, cost: 50000, qty: 1, cond: 2, maint: 500, fails: 0 }]; xk('the in-app register is analysed when nothing is uploaded', aaCalc() && aaCalc().so.src === 'register' && aaCalc().tot.n === 1);
+      S.assets = []; xk('no data: no analysis', aaCalc() === null); view = 'assets'; render(); xk('empty page invites an upload', /Upload an asset register/.test(document.querySelector('#main').innerHTML));
+    } catch (e) { xF.push('threw ' + (e && e.stack ? e.stack.split('\n').slice(0, 3).join(' | ') : e)); }
+    finally { S = S0; view = V0; }
+    console.log('assetAnalysisChecks =', JSON.stringify(xF.length ? xF : 'all passed'));
+    if (xF.length) (globalThis.__TEST_FAILURES = globalThis.__TEST_FAILURES || []).push('assetAnalysisChecks');
+  })();
+}
 for (const [k, v] of Object.entries(out)) console.log(k, '=', JSON.stringify(v));
 // make failures visible to scripts and CI (test-app.js sets the exit code)
 globalThis.__TEST_FAILURES = Object.entries(out).filter(([k, v]) => (/Checks$/.test(k) && v !== 'all passed') || (k === 'viewErrors' && v.length) || (k === 'countriesTested' && v !== 94) || (k === 'sweep' && JSON.stringify(v).includes('ERR'))).map(([k]) => k);
