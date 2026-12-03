@@ -1633,6 +1633,31 @@ out.layoutChecks = lyFail.length ? lyFail : 'all passed';
         S.adata = { file: 'h.csv', sheet: 'S', rows: Array.from({ length: 6 }, (_, i) => ({ id: 'h' + i, tag: 'H' + i, desc: 'Theatre air handling', cat: 'Hospital theatre HVAC', loc: 'Ward ' + i, mfr: 'M', year: 2005, cost: 10000, life: 20, cond: 3, crit: 'High', maint: 500, fails: 1, nbv: 3000, repl: null, x: {} })), cols: [], xcols: [], missing: [] }; xk('sector is detected from the asset names', aaCalc().perf.sk === 'hospital' && aaCalc().perf.auto === true, aaCalc().perf.sk);
         S.assetCfg = { sector: 'water' }; xk('a chosen sector overrides detection', aaCalc().perf.sk === 'water' && aaCalc().perf.auto === false); S.assetCfg = {}; S.adata = null; }
       aaAct('aa-example', {}); { const C2 = aaCalc(), x2 = aaXlsx(C2), nm = new TextDecoder('latin1').decode(x2); xk('workbook has the new sheets', ['Performance areas', 'Sector lens', 'Performance data'].every(n => nm.includes(n))); const pp2 = await aaPptx(C2); xk('presentation now has the performance and sector slides', pp2 && pp2.length > 1e4 && new Set(new TextDecoder('latin1').decode(pp2).match(/slides\/slide\d+\.xml/g) || []).size === 14, new Set(new TextDecoder('latin1').decode(pp2).match(/slides\/slide\d+\.xml/g) || []).size); S.adata = null; }
+      { // a data-centre register with a site directory (shape of a real export)
+        const H = ['Asset_ID', 'DC_ID', 'DataCenter_Name', 'Country', 'Category', 'Asset_Type', 'Description', 'Manufacturer', 'Quantity', 'Manufacture_Year', 'Install_Date', 'Expected_Life_Years', 'Expected_Replacement_Date', 'Lifecycle_Status', 'Efficiency_Percent', 'Annual_Energy_kWh', 'Est_Replacement_Cost_USD'];
+        const rowsA = [['A1', 'DC1', 'Site One', 'USA', 'Power', 'UPS', 'UPS for Site One', 'ABB', 2, 2001, '2002-03-04', 15, '2017-03-04', 'In service', 90, 1000, 50000], ['A2', 'DC1', 'Site One', 'USA', 'Cooling', 'Chillers', 'Chillers for Site One', 'Trane', 1, 2010, '2011-05-06', 20, '2031-05-06', 'In service', 80, 3000, 200000], ['A3', 'DC2', 'Site Two', 'Germany', 'IT Hardware', 'Rack Servers', 'Servers', 'HPE', 5, 1999, '2000-01-02', 5, '2005-01-02', 'Decommissioned', 85, 2000, 100000]];
+        const q = aaImport([{ name: 'S', table: [H, ...rowsA] }], 'dc.csv'), r0 = q.rows[0];
+        xk('asset type becomes the description and the site name the location', r0.desc === 'UPS' && r0.loc === 'Site One' && r0.sid === 'DC1' && r0.ctry === 'USA', r0);
+        xk('install date beats manufacture year and the expected replacement date is not an install year', r0.year === 2002, r0.year);
+        xk('currency is read from the heading and the energy unit too', q.cur === 'USD' && q.eu === 'kwh', [q.cur, q.eu]);
+        xk('lifecycle status is read and decommissioned assets are flagged', q.rows[2].off === true && q.rows[0].off === false);
+        const DH = ['DC_ID', 'DataCenter_Name', 'Operator', 'Country', 'Tier', 'Commissioning_Year', 'IT_Load_MW', 'PUE', 'Renewable_Energy_Pct', 'Annual_Energy_MWh'];
+        const dr = aaDirParse([{ name: 'D', table: [DH, ['DC1', 'Site One', 'Op1', 'USA', 3, 2002, 2, 1.5, 40, 4], ['DC2', 'Site Two', 'Op2', 'Germany', 3, 2000, 3, 1.3, 60, 6], ['DC3', 'Site Three', 'Op1', 'USA', 3, 2005, 1, 1.9, 10, 2]] }], 'dir.csv');
+        xk('a site directory is recognised and a register is not mistaken for one', dr && dr.rows.length === 3 && !aaDirParse([{ name: 'A', table: [H, ...rowsA] }], 'dc.csv') && (() => { try { aaImport([{ name: 'D', table: [DH, ['DC1', 'x', 'y', 'USA', 3, 2002, 2, 1.5, 40, 4]] }], 'd'); return false; } catch (e) { return true; } })());
+        S.adata = aaStore(q, 'dc.csv'); S.adir = dr; S.assetCfg = {}; const C = aaCalc();
+        xk('decommissioned assets are left out and counted', C.tot.n === 2 && C.nOff === 1 && C.cur === 'USD', [C.tot.n, C.nOff, C.cur]);
+        xk('replacement value excludes the decommissioned asset', C.tot.repl === 250000, C.tot.repl);
+        xk('depreciation is shown on a replacement-cost basis when there is no purchase cost', C.tot.depRC > 0 && C.fnd.some(f => /replacement-cost basis/.test(f[1])));
+        const D = C.dir; xk('site totals are exact', D && D.n === 3 && D.mwh === 12 && Math.abs(D.wPue - (1.5 * 4 + 1.3 * 6 + 1.9 * 2) / 12) < 1e-9 && Math.abs(D.ren - (40 * 4 + 60 * 6 + 10 * 2) / 12) < 1e-9, D && [D.n, D.mwh, D.wPue, D.ren]);
+        xk('country table joins assets to sites by ID', D.by.find(x => x.k === 'USA').assets === 2 && D.by.find(x => x.k === 'USA').repl === 250000 && !D.by.find(x => x.k === 'Germany').assets, D.by);
+        xk('energy on decommissioned assets is reported in the reconciliation', C.fnd.some(f => /Reconciliation/.test(f[1]) && /decommissioned/.test(f[1])));
+        xk('the data-centre sector is chosen when a directory is present', C.perf.sk === 'datacentre', C.perf.sk);
+        xk('avoidable energy uses the median PUE', Math.abs(D.excess - (2 * (1 - D.medPue / 1.9))) < 1e-9 && D.medPue === 1.5, [D.excess, D.medPue]);
+        const hh = aaHtml(C); xk('the page shows sites and countries with no undefined', /Sites and countries/.test(hh) && !/undefined|NaN/.test(hh));
+        const xx = new TextDecoder('latin1').decode(aaXlsx(C)); xk('workbook has the country and site sheets', xx.includes('By country') && xx.includes('Sites'));
+        xk('big registers stay out of the saved project', (() => { const big = aaStore({ rows: Array.from({ length: 2000 }, () => ({})), cols: [], xcols: [], missing: [], skipped: 0, added: '' }, 'b.csv'); return big.big && !JSON.stringify(big).includes('"rows"') && big.rows.length === 2000; })());
+        S.adata = null; S.adir = null;
+      }
       aaAct('aa-example', {}); xk('the example loads', S.adata && S.adata.rows.length === 218); aaAct('aa-clear', {}); xk('clear removes the register', S.adata === null);
       // falls back to the in-app register
       S.adata = null; S.assets = [{ ...BLANK.assets(), cls: 'wtp', year: yr - 5, cost: 50000, qty: 1, cond: 2, maint: 500, fails: 0 }]; xk('the in-app register is analysed when nothing is uploaded', aaCalc() && aaCalc().so.src === 'register' && aaCalc().tot.n === 1);
