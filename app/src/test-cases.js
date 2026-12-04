@@ -1042,15 +1042,19 @@ out.layoutChecks = lyFail.length ? lyFail : 'all passed';
   view = 'sizing'; render(); h = document.querySelector('#main').innerHTML;
   rchk('other stages open view only', /View only for your role \(Energy manager\)/.test(h) && /Design engineer/.test(h));
   rchk('advisor steps stay in the role', advNext().steps.every(x => roleShows(x.v)), advNext().steps.map(x => x.v));
-  const keep = S.project.name; onEdit({ target: { dataset: { p: 'project.name' }, value: 'X', type: 'text', closest: () => true } }, true); rchk('edits blocked on a view-only page', S.project.name === keep);
+  const keep = S.project.name; onEdit({ target: { dataset: { p: 'project.name' }, value: 'X', type: 'text', closest: s => s === '#main' } }, true); rchk('edits blocked on a view-only page', S.project.name === keep);
   ROLE.id = 'design'; view = 'circuits'; render(); h = document.querySelector('#main').innerHTML; rchk('owner edits normally', !/View only/.test(h));
   rchk('safe buttons stay live', roleSafe({ dataset: { act: 'dl-xlsx' } }) && !roleSafe({ dataset: { act: 'docs-import' } }) && !roleSafe({ dataset: { add: 'tickets' } }));
   // registration and My tasks
   REG_EDIT = true; view = 'home'; render(); h = document.querySelector('#main').innerHTML;
   rchk('registration form with every role', /id="regName"/.test(h) && ROLES.every(r => h.includes('name="regRole" value="' + r[0] + '"')) && /data-act="role-register"/.test(h));
-  document.getElementById('regName').value = 'Ada Engineer'; document.querySelector('input[name="regRole"]:checked').value = 'impl'; roleAct('role-register');
+  document.getElementById('regName').value = 'Ada Engineer'; document.querySelector('input[name="regRole"]:checked').value = 'impl'; const qsa0 = document.querySelectorAll; document.querySelectorAll = sel => /regRole/.test(sel) ? [document.querySelector(sel)] : []; roleAct('role-register'); document.querySelectorAll = qsa0;
   rchk('registering sets the role', REG.name === 'Ada Engineer' && ROLE.id === 'impl' && !REG_EDIT && canEdit('lvcert') && !canEdit('circuits'));
   rchk('registration works anywhere: real form, links straight to it, marked card, sticky Register', (() => { REG_EDIT = true; view = 'home'; render(); const f = document.querySelector('#main').innerHTML; REG_EDIT = false; return /<form id="regForm"/.test(f) && /type="submit" class="btn primary" data-act="role-register"/.test(f) && /class="row regacts"/.test(f) && /enterkeyhint="go"/.test(f) && /<label class="role on">/.test(f); })() && /href="#register"/.test(document.querySelector('#roleChip') ? (document.querySelector('#roleChip').outerHTML || 'href="#register"') : 'href="#register"') && typeof regGo === 'function');
+  REG = { name: 'Multi', role: 'energy', roles: ['energy', 'fm', 'asset'] }; rchk('one person holding energy + facility + asset manager edits all three tools', canEdit('meter') && canEdit('fm') && canEdit('assets') && !canEdit('circuits') && roleShows('assets') && roleShows('meter'));
+  ROLE.id = 'energy'; REG = { name: 'Solo', role: 'energy', roles: ['energy'] }; rchk('single role still cannot edit the other tools', canEdit('meter') && !canEdit('assets') && !canEdit('fm'));
+  REG = { name: 'Ada Engineer', role: 'impl', roles: ['impl'] };
+  { const S1 = S; S = exampleProject(); upgrade(S); const A0 = calcAssets(); if (S.assets && S.assets.length) { S.assets[0].status = 'Decommissioned'; const A1 = calcAssets(); rchk('decommissioned asset leaves value, forecast and PPM', A1.nOff === 1 && A1.value < A0.value && A1.visits <= A0.visits && A1.rows[0].off && A1.accDep >= 0); } S = S1; R = calcAll(); }
   roleAct('role-signout'); rchk('signed out = guest, view only', ROLE.id === 'guest' && !REG && !canEdit('circuits') && !canEdit('fm') && canEdit('home') && canEdit('tasks'));
   view = 'circuits'; render(); rchk('guest banner', /You are not registered/.test(document.querySelector('#main').innerHTML));
   view = 'tasks'; render(); rchk('guest tasks page asks to register', /Register with your role on the Welcome page/.test(document.querySelector('#main').innerHTML));
@@ -1457,7 +1461,7 @@ out.layoutChecks = lyFail.length ? lyFail : 'all passed';
   S.meter = mtrDefaults(); S.meter.mult = 2; { const r = mtrImport([['Date', 'kWh'], ['2025-01-31', 1000], ['2025-02-28', 1000]], 'mult'); mtrApply(r, 'mult'); const Cn = mtrCalc(); mk('meter multiplier applies to the readings', Cn && Cn.totKwh === 4000, Cn && Cn.totKwh); }
   // roles, upgrade of older projects, navigation
   mk('stage is in the rail after Energy management', VIEWS.findIndex(v => v[0] === 'meter') === VIEWS.findIndex(v => v[0] === 'energy') + 1);
-  mk('energy manager edits it; others view or edit per role', canEdit('meter', 'energy') && canEdit('meter', 'lead') && !canEdit('meter', 'fm') && roleShows('meter', 'design') && roleShows('meter', 'fm'));
+  mk('energy manager edits it; others view or edit per role', canEdit('meter', 'energy') && canEdit('meter', 'lead') && canEdit('meter', 'fm') && canEdit('meter', 'guest') && roleShows('meter', 'design') && roleShows('meter', 'fm'));
   const old = JSON.parse(keep); delete old.meter; upgrade(old); mk('projects saved before this stage open with defaults', old.meter && old.meter.rows.length === 0 && old.meter.m.pv === true && old.meter.years === 10);
   mk('guide and help exist', ADV_PAGE.meter && ADV_PAGE.meter[1].length && ADV_PAGE.meter[2].length && ADV_HELP.some(x => x[2] === 'meter'));
   S = JSON.parse(keep); upgrade(S); MTR_PEND = null; view = V0; render();
@@ -1560,6 +1564,11 @@ out.layoutChecks = lyFail.length ? lyFail : 'all passed';
       render(); const h = document.querySelector('#main').innerHTML; ak('register page lists documents, bill rows and opportunities', /bill-2025-01\.pdf/.test(h) && /broken\.pdf/.test(h) && /Opportunities your documents already point to/.test(h) && /Analyse 3 bills/.test(h));
       { const n0 = endocBillTable().length; S.ebills.push({ ...S.ebills[0], id: 'dupe' }); ak('the same bill uploaded twice is counted once', endocBillTable().length === n0 && /same period as an earlier row/.test((render(), document.querySelector('#main').innerHTML))); S.ebills.pop(); }
       endocAct('endoc-del', { dataset: { i: '0' } }); ak('removing a bill document removes its bill row', S.edocs.length === 6 && S.ebills.length === 2 && !S.ebills.some(b => b.date === '2025-01-31'));
+      { const r0 = ROLE.id, g0 = REG; ROLE.id = 'guest'; REG = null; view = 'energy'; render(); const hg = document.querySelector('#main').innerHTML, el = document.getElementById('endocIn'), n1 = S.edocs.length, rd = S.meter.rows.length;
+        await endocFiles([fake('guest-readings.csv', 'Date,kWh,kVA,Power factor\n2025-04-30,5000,30,0.9\n2025-05-31,5100,31,0.91\n2025-06-30,4900,29,0.92\n')]);
+        view = 'meter'; render(); ak('a guest (not registered) can upload an energy dataset and it is analysed', !/id="endocIn"[^>]*disabled/.test(hg) && !(el && el.disabled) && /Open to everyone/.test(hg) && S.edocs.length === n1 + 1 && /guest-readings/.test(S.meter.file || '') && !/You are not registered/.test(document.querySelector('#main').innerHTML) && canEdit('meter'), [!/id="endocIn"[^>]*disabled/.test(hg), !(el && el.disabled), /Open to everyone/.test(hg), S.edocs.length - n1, S.meter.rows.length, rd]);
+        const n2 = S.edocs.length; await endocFiles(Array.from({ length: 7 }, (_, i) => fake('extra' + i + '.dwg', new Uint8Array(5)))); ak('an upload takes at most 5 files', S.edocs.length === n2 + 5, S.edocs.length - n2); S.edocs.length = n2;
+        S.edocs.pop(); ROLE.id = r0; REG = g0; view = 'energy'; }
       const dx = await (async () => { try { await endocDocxText(new TextEncoder().encode('nope').buffer); return false; } catch (e) { return /\.xlsx|docx/.test(e.message); } })(); ak('a non-Word file is refused as .docx', dx);
     } catch (e) { aF.push('threw ' + (e && e.stack ? e.stack.split('\n').slice(0, 3).join(' | ') : e)); }
     finally { S = S0; view = V0b; }
