@@ -1632,6 +1632,24 @@ out.layoutChecks = lyFail.length ? lyFail : 'all passed';
         const R4 = aaPromptRun('air cooling chillers'); xk('a family word matches by category and type text', R4.sc.w && R4.sc.w[0].f === 'text');
         AA_PR = R1; aaAct('aa-prompt-apply', {}); const Cp = aaCalc(); xk('applying an instruction scopes the whole analysis to it', Cp.scope.on && Cp.tot.n <= nIn && Cp.scope.q === R1.text && /Instruction/.test(JSON.stringify(aaStory(Cp))));
         xk('the panel shows the instruction box and the result', /Run instruction/.test(aaPanel()) && /What I understood/.test(aaPanel()));
+        const mn = aaMenu(so.rows); xk('the action menu offers grouped actions that all run', mn.length >= 4 && mn.every(([g, it]) => it.every(([n, tx]) => { const q = aaPromptRun(tx); return !q.P.acts.includes('none') && q.P.unknown.length === 0; })), mn.map(m => m[0]));
+        const ex1 = aaPromptRun('count assets grouped by age class'); xk('a result carries insights, reading notes and next steps', ex1.insights.length >= 2 && ex1.teach.length >= 2 && ex1.next.length >= 3);
+        const w0 = cn.split(' ')[0].slice(0, 4).toLowerCase() + 'zq'; xk('an unknown word is reported', aaPromptRun('show ' + w0 + ' assets').P.unknown.includes(w0));
+        const tt = aaPromptRun(w0 + ' means ' + cn); xk('it can be taught a word and then uses it', tt.taught && /Learned/.test(tt.notes[0]) && aaPromptRun('count ' + w0 + ' assets').n === nIn, tt.notes);
+        aaAct('aa-unteach', { dataset: { w: w0 } }); xk('a taught word can be forgotten', !((S.assetCfg.learn || {}).alias || {})[w0]);
+        aaAct('aa-prompt-ex', { dataset: { t: 'top 3 by cost' } }); xk('instructions that are run are remembered and offered again', Object.keys((S.assetCfg.learn || {}).runs || {}).includes('top 3 by cost') && /Your most used instructions/.test(aaPanel()));
+        xk('with the AI off its buttons are not offered but the settings box is', !/Ask AI to run it/.test(aaPanel()) && /AI assistant \(optional\)/.test(aaPanel()) && /What is sent/.test(aaPanel()));
+        { const qd = aaQuality([{ tag: 'A1', cat: 'X', loc: 'L', year: 2000, cost: 10, life: 20, cond: 2 }, { tag: 'A1', cat: 'X', loc: 'L', year: 2090, cost: 0, life: 150 }, { tag: '', cat: 'Uncategorised', year: null }], 2026);
+          xk('data quality counts completeness, duplicates and implausible values', qd.n === 3 && qd.core === 1 && qd.dupN === 1 && qd.issues.some(i => /later than/.test(i[0])) && qd.issues.some(i => /negative/.test(i[0])) && qd.issues.some(i => /over 100/.test(i[0])) && qd.fields.find(f => f.k === 'year').have === 2);
+          const Cq = aaCalc(); const snapsBefore = ((S.assetCfg || {}).snaps || []).length;
+          xk('a snapshot needs a date, method and reviewer', !aaSnapSave({ basis: 'drc', date: '', method: 'm', reviewer: 'r' }, Cq).ok && !aaSnapSave({ basis: 'drc', date: '2026-12-01', method: '', reviewer: 'r' }, Cq).ok && !aaSnapSave({ basis: 'drc', date: '2026-12-01', method: 'm', reviewer: '' }, Cq).ok && !aaSnapSave({ basis: 'market', date: '2026-12-01', method: 'm', reviewer: 'r' }, Cq).ok);
+          const s1 = aaSnapSave({ basis: 'drc', date: '2026-12-01', method: 'straight line', reviewer: 'A Obi' }, Cq); const sn1 = aaSnapState().find(x => x.basis === 'drc' && x.v === 1);
+          xk('a snapshot is saved with the analysis value, basis and a record hash', s1.ok && sn1 && sn1.value === Math.round(Cq.val.drc) && sn1.n === Cq.tot.n && /^[0-9a-f]{8}$/.test(sn1.hash));
+          const s2 = aaSnapSave({ basis: 'drc', date: '2026-12-09', method: 'straight line', reviewer: 'A Obi', corrects: sn1.id }, Cq), st2 = aaSnapState();
+          xk('a correction is a new version and the old one stays, marked superseded', s2.ok && st2.find(x => x.id === sn1.id && !x.current) && st2.find(x => x.v === 2 && x.current) && !aaSnapSave({ basis: 'replacement', date: '2026-12-09', method: 'm', reviewer: 'r', corrects: sn1.id }, Cq).ok);
+          xk('a market value is typed in and kept apart from the calculated bases', aaSnapSave({ basis: 'market', date: '2026-12-09', method: 'valuer report', reviewer: 'r', value: '1,500,000' }, Cq).ok && aaSnapState().find(x => x.basis === 'market').value === 1500000);
+          xk('coverage, page table and workbook show the snapshots', aaSnapCover(Cq).pct > 0 && /Valuation snapshots/.test(aaHtml(Cq)) && /superseded/.test(aaHtml(Cq)) && new TextDecoder('latin1').decode(aaXlsx(Cq)).length > 1000);
+          S.assetCfg = Object.assign({}, S.assetCfg, { snaps: [] }); }
         aaAct('aa-prompt-clear', {}); aaAct('aa-scope-clear', {}); xk('clearing the instruction and section restores the register', !AA_PR && !aaCalc().scope.on); }
       xk('wave covers every dated asset with a replacement year within the horizon or later', C.wave.reduce((a, w) => a + w.n, 0) <= 218 && C.wave[0].n > 0, C.wave.map(w => w.n));
       xk('maintenance rises with age in the example', C.fit && C.fit.slope > 0 && C.fit.r2 > 0.1, C.fit);
